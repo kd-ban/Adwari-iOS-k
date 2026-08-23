@@ -1,4 +1,4 @@
-html = r'''<!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -8,10 +8,6 @@ html = r'''<!doctype html>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-  <!-- Firebase -->
-  <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore-compat.js"></script>
 
   <style>
     :root{
@@ -28,6 +24,7 @@ html = r'''<!doctype html>
     }
 
     *{box-sizing:border-box}
+
     body{
       margin:0;
       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
@@ -47,9 +44,11 @@ html = r'''<!doctype html>
     }
 
     .logo{
-      width:76px;height:76px;
+      width:76px;
+      height:76px;
       border-radius:22px;
-      display:grid;place-items:center;
+      display:grid;
+      place-items:center;
       margin:35px auto 15px;
       font-size:38px;
       background:linear-gradient(135deg,#447cff,#20c887);
@@ -91,7 +90,10 @@ html = r'''<!doctype html>
       outline:none;
     }
 
-    textarea{min-height:90px;resize:vertical}
+    textarea{
+      min-height:90px;
+      resize:vertical;
+    }
 
     .btn{
       border:0;
@@ -107,9 +109,21 @@ html = r'''<!doctype html>
       width:100%;
     }
 
-    .btn-green{background:var(--green);color:#07190f}
-    .btn-danger{background:var(--red);color:white}
-    .btn-dark{background:var(--card2);color:white;border:1px solid var(--line)}
+    .btn-green{
+      background:var(--green);
+      color:#07190f;
+    }
+
+    .btn-danger{
+      background:var(--red);
+      color:white;
+    }
+
+    .btn-dark{
+      background:var(--card2);
+      color:white;
+      border:1px solid var(--line);
+    }
 
     .role-tabs{
       display:grid;
@@ -145,7 +159,11 @@ html = r'''<!doctype html>
     }
 
     .topbar h2{margin:0}
-    .small{font-size:13px;color:var(--muted)}
+
+    .small{
+      font-size:13px;
+      color:var(--muted);
+    }
 
     .shift-card{
       background:var(--card);
@@ -174,9 +192,20 @@ html = r'''<!doctype html>
       white-space:nowrap;
     }
 
-    .status-upcoming{background:#103623;color:#76e6a9}
-    .status-active{background:#102e58;color:#79b3ff}
-    .status-finished{background:#29313d;color:#c9d0d9}
+    .status-upcoming{
+      background:#103623;
+      color:#76e6a9;
+    }
+
+    .status-active{
+      background:#102e58;
+      color:#79b3ff;
+    }
+
+    .status-finished{
+      background:#29313d;
+      color:#c9d0d9;
+    }
 
     .shift-meta{
       display:grid;
@@ -234,7 +263,8 @@ html = r'''<!doctype html>
     }
 
     .check{
-      width:29px;height:29px;
+      width:29px;
+      height:29px;
       border-radius:9px;
       border:2px solid #51627e;
       background:transparent;
@@ -275,13 +305,6 @@ html = r'''<!doctype html>
       background:var(--card2);
     }
 
-    .bottom-actions{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:9px;
-      margin-top:16px;
-    }
-
     .alert{
       background:#3a2210;
       color:#ffd48a;
@@ -318,120 +341,290 @@ html = r'''<!doctype html>
       margin-top:6px;
     }
 
+    /* ==========================
+       PDF
+       ========================== */
+
     #reportPDF{
       position:fixed;
-      right:-99999px;
+      left:-99999px;
       top:0;
-      width:794px;
-      background:white;
+      width:1120px;
+      background:#fff;
       color:#111;
-      padding:30px;
-      direction:rtl;
-      font-family:Arial,sans-serif;
+      padding:12px;
+      direction:ltr;
+      font-family:Arial,Tahoma,sans-serif;
     }
 
-    #reportPDF table{
+    .pdf-title{
+      text-align:center;
+      border:1px solid #111;
+      font-size:15px;
+      font-weight:700;
+      padding:5px;
+      height:30px;
+    }
+
+    .pdf-meta-table,
+    .pdf-main-table{
       width:100%;
       border-collapse:collapse;
-      margin-top:15px;
-      font-size:12px;
+      table-layout:fixed;
     }
 
-    #reportPDF th,#reportPDF td{
-      border:1px solid #555;
-      padding:7px;
+    .pdf-meta-table td{
+      border:1px solid #111;
+      text-align:center;
+      vertical-align:middle;
+      font-size:11px;
+      height:27px;
+      padding:3px;
     }
 
-    #reportPDF th{background:#eee}
+    .pdf-main-table{
+      font-size:10px;
+    }
+
+    .pdf-main-table th,
+    .pdf-main-table td{
+      border:1px solid #111;
+      padding:3px 4px;
+      vertical-align:middle;
+    }
+
+    .pdf-main-table th{
+      background:#f2f2f2;
+      text-align:center;
+      font-weight:700;
+      height:35px;
+    }
+
+    .pdf-main-table th:nth-child(1){
+      width:13%;
+    }
+
+    .pdf-main-table th:nth-child(2){
+      width:40%;
+    }
+
+    .pdf-main-table th:nth-child(3){
+      width:10%;
+    }
+
+    .pdf-main-table th:nth-child(4){
+      width:17%;
+    }
+
+    .pdf-main-table th:nth-child(5){
+      width:20%;
+    }
+
+    .pdf-area-cell{
+      background:#dedede;
+      text-align:center;
+      vertical-align:middle!important;
+      font-size:16px;
+      font-weight:500;
+    }
+
+    .pdf-place-cell{
+      background:#ececec;
+      text-align:center;
+      direction:rtl;
+      unicode-bidi:plaintext;
+    }
+
+    .pdf-time-cell{
+      background:#ececec;
+      text-align:center;
+      direction:ltr;
+      white-space:nowrap;
+    }
+
+    .pdf-status-cell{
+      background:#ececec;
+      text-align:center;
+      font-weight:700;
+    }
+
+    .pdf-remarks-cell{
+      background:#ececec;
+      text-align:center;
+      direction:rtl;
+    }
+
+    .pdf-no{
+      font-weight:800;
+      color:#000;
+    }
 
     @media(max-width:600px){
-      .shift-meta{grid-template-columns:1fr}
-      .role-tabs{grid-template-columns:1fr}
-      .admin-grid{grid-template-columns:1fr 1fr}
+      .shift-meta{
+        grid-template-columns:1fr;
+      }
+
+      .role-tabs{
+        grid-template-columns:1fr;
+      }
+
+      .admin-grid{
+        grid-template-columns:1fr 1fr;
+      }
     }
   </style>
 </head>
 
 <body>
 
+<!-- تسجيل الدخول -->
 <div id="loginScreen" class="screen">
   <div class="logo">🛡️</div>
+
   <h1 style="text-align:center">أدواري</h1>
-  <p class="small" style="text-align:center">الجولات والتقارير اليومية</p>
+  <p class="small" style="text-align:center">
+    الجولات والتقارير اليومية
+  </p>
 
   <div class="card login-card">
+
     <div class="role-tabs">
-      <button id="employeeTab" class="active" onclick="setRole('employee')">👤 موظف</button>
-      <button id="staffTab" onclick="setRole('staffAdmin')">👑 أدمن الموظفين</button>
-      <button id="appTab" onclick="setRole('appAdmin')">🛠️ أدمن التطبيق</button>
+      <button id="employeeTab"
+        class="active"
+        onclick="setRole('employee')">
+        👤 موظف
+      </button>
+
+      <button id="staffTab"
+        onclick="setRole('staffAdmin')">
+        👑 أدمن الموظفين
+      </button>
+
+      <button id="appTab"
+        onclick="setRole('appAdmin')">
+        🛠️ أدمن التطبيق
+      </button>
     </div>
 
     <div id="employeeLogin">
       <div class="field">
         <label>اسم الموظف</label>
-        <input id="employeeNameInput" placeholder="اكتب اسمك">
+        <input id="employeeNameInput"
+          placeholder="اكتب اسمك">
       </div>
-      <button class="btn btn-primary" onclick="loginEmployee()">دخول</button>
+
+      <button class="btn btn-primary"
+        onclick="loginEmployee()">
+        دخول
+      </button>
     </div>
 
     <div id="adminLogin" class="hidden">
+
       <div class="field">
         <label>اسم المستخدم</label>
         <input id="adminUser">
       </div>
+
       <div class="field">
         <label>كلمة المرور</label>
         <input id="adminPass" type="password">
       </div>
-      <button class="btn btn-primary" onclick="loginAdmin()">تسجيل الدخول</button>
+
+      <button class="btn btn-primary"
+        onclick="loginAdmin()">
+        تسجيل الدخول
+      </button>
     </div>
 
     <div id="loginMessage"></div>
   </div>
 </div>
 
+
+<!-- الموظف -->
 <div id="employeeScreen" class="screen hidden">
+
   <div class="topbar">
     <div>
       <h2 id="employeeWelcome">مرحباً</h2>
-      <span class="small" id="onlineStatus">🟠 جاري الاتصال...</span>
+      <span class="small">
+        🟢 نظام الجولات
+      </span>
     </div>
-    <button class="btn btn-dark" onclick="logout()">خروج</button>
+
+    <button class="btn btn-dark"
+      onclick="logout()">
+      خروج
+    </button>
   </div>
 
   <div id="employeeShifts"></div>
 </div>
 
+
+<!-- أدمن الموظفين -->
 <div id="staffAdminScreen" class="screen hidden">
+
   <div class="topbar">
     <div>
       <h2>👑 إدارة الموظفين</h2>
       <span class="small">Ali</span>
     </div>
-    <button class="btn btn-dark" onclick="logout()">خروج</button>
+
+    <button class="btn btn-dark"
+      onclick="logout()">
+      خروج
+    </button>
   </div>
 
   <div class="admin-grid">
-    <div class="stat">إجمالي الأدوار<b id="totalShiftStat">0</b></div>
-    <div class="stat">المكتملة<b id="completedShiftStat">0</b></div>
-    <div class="stat">الجارية<b id="activeShiftStat">0</b></div>
-    <div class="stat">الناقصة<b id="missingShiftStat">0</b></div>
+    <div class="stat">
+      إجمالي الأدوار
+      <b id="totalShiftStat">0</b>
+    </div>
+
+    <div class="stat">
+      المكتملة
+      <b id="completedShiftStat">0</b>
+    </div>
+
+    <div class="stat">
+      الجارية
+      <b id="activeShiftStat">0</b>
+    </div>
+
+    <div class="stat">
+      الناقصة
+      <b id="missingShiftStat">0</b>
+    </div>
   </div>
 
   <div class="card" style="margin-top:14px">
+
     <h3>➕ إنشاء دور للموظف</h3>
 
     <div class="field">
       <label>اسم الموظف</label>
-      <input id="newEmployeeName" placeholder="مثال: Khalid">
+      <input id="newEmployeeName"
+        placeholder="مثال: Khalid">
     </div>
 
     <div class="field">
       <label>الشفت</label>
+
       <select id="newShiftType">
-        <option value="morning">🌅 صباحي — 8:00 AM → 5:00 PM</option>
-        <option value="evening">🌆 مسائي — 2:00 PM → 11:00 PM</option>
-        <option value="night">🌙 ليلي — 11:00 PM → 8:00 AM</option>
+        <option value="morning">
+          🌅 صباحي — 8:00 AM → 5:00 PM
+        </option>
+
+        <option value="evening">
+          🌆 مسائي — 2:00 PM → 11:00 PM
+        </option>
+
+        <option value="night">
+          🌙 ليلي — 11:00 PM → 8:00 AM
+        </option>
       </select>
     </div>
 
@@ -450,79 +643,152 @@ html = r'''<!doctype html>
       <textarea id="newShiftNotes"></textarea>
     </div>
 
-    <button class="btn btn-green" style="width:100%" onclick="createShift()">إنشاء الدور</button>
+    <button
+      class="btn btn-green"
+      style="width:100%"
+      onclick="createShift()">
+      إنشاء الدور
+    </button>
+
   </div>
 
   <div id="adminShiftList"></div>
 </div>
 
+
+<!-- أدمن التطبيق -->
 <div id="appAdminScreen" class="screen hidden">
+
   <div class="topbar">
     <div>
       <h2>🛠️ أدمن التطبيق</h2>
-      <span class="small">Khalid Al-Spoty</span>
+      <span class="small">
+        Khalid Al-Spoty
+      </span>
     </div>
-    <button class="btn btn-dark" onclick="logout()">خروج</button>
+
+    <button
+      class="btn btn-dark"
+      onclick="logout()">
+      خروج
+    </button>
   </div>
 
   <div class="card">
+
     <h3>تخصيص التطبيق</h3>
 
     <div class="field">
       <label>اسم التطبيق</label>
-      <input id="settingAppName" value="أدواري">
+      <input id="settingAppName"
+        value="أدواري">
     </div>
 
     <div class="field">
       <label>عنوان القائمة الرئيسية</label>
-      <input id="settingChecklistTitle" value="الجولات اليومية">
+      <input id="settingChecklistTitle"
+        value="الجولات اليومية">
     </div>
 
     <div class="field">
       <label>الخلفية</label>
+
       <select id="settingTheme">
         <option value="dark">داكن</option>
         <option value="light">فاتح</option>
       </select>
     </div>
 
-    <button class="btn btn-primary" onclick="saveAppSettings()">حفظ الإعدادات</button>
+    <button
+      class="btn btn-primary"
+      onclick="saveAppSettings()">
+      حفظ الإعدادات
+    </button>
   </div>
 
   <div class="card">
     <h3>الشفتات المعتمدة</h3>
+
     <p>🌅 الصباحي: 8:00 AM → 5:00 PM</p>
     <p>🌆 المسائي: 2:00 PM → 11:00 PM</p>
     <p>🌙 الليلي: 11:00 PM → 8:00 AM</p>
   </div>
+
 </div>
+
+
+<!-- ======================
+     نموذج PDF
+     ====================== -->
 
 <div id="reportPDF">
-  <h2 style="text-align:center">Daily Patrol Report | التقرير اليومي للجولات التفقدية</h2>
-  <div id="pdfHeader"></div>
 
-  <table>
+  <div class="pdf-title">
+    Daily Patrol Report | التقرير اليومي للجولات التفقدية
+  </div>
+
+  <table class="pdf-meta-table">
+    <tr>
+      <td id="pdfDateCell"></td>
+      <td id="pdfDayCell"></td>
+      <td id="pdfEmployeeCell"></td>
+      <td id="pdfShiftCell"></td>
+    </tr>
+  </table>
+
+  <table class="pdf-main-table">
+
     <thead>
       <tr>
-        <th>المنطقة | Area</th>
-        <th>مكان التفتيش | Place to Check</th>
-        <th>الوقت | Time</th>
-        <th>الحالة</th>
-        <th>الملاحظات</th>
+        <th>
+          Area<br>
+          المنطقة
+        </th>
+
+        <th>
+          Place to check<br>
+          مكان التفتيش
+        </th>
+
+        <th>
+          Time<br>
+          الوقت
+        </th>
+
+        <th>
+          Patrol Conducted<br>
+          تم الدور<br>
+          Yes/No
+        </th>
+
+        <th>
+          Remarks<br>
+          الملاحظات
+        </th>
       </tr>
     </thead>
+
     <tbody id="pdfRows"></tbody>
+
   </table>
+
 </div>
 
+
 <script>
+
+/* ======================
+   قائمة الجولات
+   ====================== */
+
 const CHECKLIST = {
+
   "B2": [
     "المواقف | Parking",
     "مدخل مصعد الخدمات | Service Elevator Entrance",
     "الغرف جهة العيادة | Rooms Near Clinic",
-    "حمامات الرجال | Men’s Restrooms",
-    "حمامات النساء | Women’s Restrooms",
+    "حمامات الرجال | Men's Restrooms",
+    "حمامات النساء | Women's Restrooms",
     "صالة طعام الموظفين | Staff Dining Area",
     "الأبواب | Doors",
     "المغسلة | Laundry",
@@ -605,96 +871,110 @@ const CHECKLIST = {
     "المسابح | Pools",
     "الجزيرة | Island"
   ]
+
 };
 
+
+/* ======================
+   الشفتات
+   ====================== */
+
 const SHIFT_TYPES = {
-  morning: {
+
+  morning:{
     name:"🌅 الشفت الصباحي",
+    pdfName:"Morning",
     start:"8:00 AM",
     end:"5:00 PM"
   },
-  evening: {
+
+  evening:{
     name:"🌆 الشفت المسائي",
+    pdfName:"Evening",
     start:"2:00 PM",
     end:"11:00 PM"
   },
-  night: {
+
+  night:{
     name:"🌙 الشفت الليلي",
+    pdfName:"Night",
     start:"11:00 PM",
     end:"8:00 AM"
   }
+
 };
+
 
 let selectedRole = "employee";
 let currentUser = null;
 let activeShiftId = null;
 
-/* Firebase Firestore */
-const firebaseConfig = {
-  apiKey: "AIzaSyDSMwRo1L_7TOCWgCCzPX7B5N-HbRYDvrs",
-  authDomain: "adwari-kd.firebaseapp.com",
-  projectId: "adwari-kd",
-  storageBucket: "adwari-kd.firebasestorage.app",
-  messagingSenderId: "716792601600",
-  appId: "1:716792601600:web:b8728cf632f9feae734ce5"
-};
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
+let shifts =
+  JSON.parse(
+    localStorage.getItem("adwari_shifts") || "[]"
+  );
 
-let shifts = [];
-
-function saveShift(shift){
-  return db.collection("shifts").doc(shift.id).set(shift);
-}
 
 function saveData(){
-  return Promise.all(shifts.map(shift => saveShift(shift)));
+
+  localStorage.setItem(
+    "adwari_shifts",
+    JSON.stringify(shifts)
+  );
+
 }
 
-db.collection("shifts").onSnapshot(snapshot => {
-  shifts = snapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  }));
 
-  const status = document.getElementById("onlineStatus");
-  if(status) status.textContent = "🟢 متصل أونلاين";
-
-  if(currentUser?.role === "employee"){
-    renderEmployee();
-  }
-
-  if(currentUser?.role === "staffAdmin"){
-    renderStaffAdmin();
-  }
-}, error => {
-  console.error("Firestore error:", error);
-
-  const status = document.getElementById("onlineStatus");
-  if(status) status.textContent = "🔴 غير متصل";
-});
+/* ======================
+   تسجيل الدخول
+   ====================== */
 
 function setRole(role){
+
   selectedRole = role;
 
-  document.querySelectorAll(".role-tabs button")
-    .forEach(x=>x.classList.remove("active"));
+  document
+    .querySelectorAll(".role-tabs button")
+    .forEach(x => x.classList.remove("active"));
 
-  if(role==="employee") employeeTab.classList.add("active");
-  if(role==="staffAdmin") staffTab.classList.add("active");
-  if(role==="appAdmin") appTab.classList.add("active");
+  if(role === "employee"){
+    employeeTab.classList.add("active");
+  }
 
-  employeeLogin.classList.toggle("hidden", role!=="employee");
-  adminLogin.classList.toggle("hidden", role==="employee");
-  loginMessage.innerHTML="";
+  if(role === "staffAdmin"){
+    staffTab.classList.add("active");
+  }
+
+  if(role === "appAdmin"){
+    appTab.classList.add("active");
+  }
+
+  employeeLogin.classList.toggle(
+    "hidden",
+    role !== "employee"
+  );
+
+  adminLogin.classList.toggle(
+    "hidden",
+    role === "employee"
+  );
+
+  loginMessage.innerHTML = "";
+
 }
 
+
 function loginEmployee(){
-  const name = employeeNameInput.value.trim();
+
+  const name =
+    employeeNameInput.value.trim();
 
   if(!name){
-    loginMessage.innerHTML='<div class="alert">اكتب اسم الموظف أولاً.</div>';
+
+    loginMessage.innerHTML =
+      '<div class="alert">اكتب اسم الموظف أولاً.</div>';
+
     return;
   }
 
@@ -706,648 +986,1646 @@ function loginEmployee(){
   loginScreen.classList.add("hidden");
   employeeScreen.classList.remove("hidden");
 
-  employeeWelcome.textContent = "👤 " + name;
+  employeeWelcome.textContent =
+    "👤 " + name;
+
   renderEmployee();
+
 }
+
 
 function loginAdmin(){
-  const user = adminUser.value.trim();
-  const pass = adminPass.value;
+
+  const user =
+    adminUser.value.trim();
+
+  const pass =
+    adminPass.value;
 
   if(
-    selectedRole==="staffAdmin" &&
-    user.toLowerCase()==="ali" &&
-    pass==="ali12kd"
+    selectedRole === "staffAdmin" &&
+    user.toLowerCase() === "ali" &&
+    pass === "ali12kd"
   ){
-    currentUser={role:"staffAdmin",name:"Ali"};
+
+    currentUser = {
+      role:"staffAdmin",
+      name:"Ali"
+    };
+
     loginScreen.classList.add("hidden");
     staffAdminScreen.classList.remove("hidden");
+
     renderStaffAdmin();
+
     return;
   }
+
 
   if(
-    selectedRole==="appAdmin" &&
-    user.toLowerCase()==="khalid al-spoty" &&
-    pass==="818kd"
+    selectedRole === "appAdmin" &&
+    user.toLowerCase() === "khalid al-spoty" &&
+    pass === "818kd"
   ){
-    currentUser={role:"appAdmin",name:"Khalid Al-Spoty"};
+
+    currentUser = {
+      role:"appAdmin",
+      name:"Khalid Al-Spoty"
+    };
+
     loginScreen.classList.add("hidden");
     appAdminScreen.classList.remove("hidden");
+
     loadAppSettings();
+
     return;
   }
 
-  loginMessage.innerHTML='<div class="alert">بيانات الدخول غير صحيحة.</div>';
+
+  loginMessage.innerHTML =
+    '<div class="alert">بيانات الدخول غير صحيحة.</div>';
+
 }
 
+
 function logout(){
-  currentUser=null;
-  activeShiftId=null;
+
+  currentUser = null;
+  activeShiftId = null;
 
   employeeScreen.classList.add("hidden");
   staffAdminScreen.classList.add("hidden");
   appAdminScreen.classList.add("hidden");
+
   loginScreen.classList.remove("hidden");
 
-  adminPass.value="";
+  adminPass.value = "";
+
 }
+
+
+/* ======================
+   التاريخ
+   ====================== */
 
 function getToday(){
-  const d=new Date();
-  return d.toISOString().slice(0,10);
+
+  const d = new Date();
+
+  const year = d.getFullYear();
+
+  const month =
+    String(d.getMonth() + 1)
+      .padStart(2,"0");
+
+  const day =
+    String(d.getDate())
+      .padStart(2,"0");
+
+  return `${year}-${month}-${day}`;
+
 }
 
-newShiftDate.value=getToday();
 
-async function createShift(){
-  const employee=newEmployeeName.value.trim();
+newShiftDate.value = getToday();
+
+
+/* ======================
+   إنشاء الدور
+   ====================== */
+
+function createShift(){
+
+  const employee =
+    newEmployeeName.value.trim();
 
   if(!employee){
+
     alert("اكتب اسم الموظف");
+
     return;
   }
 
-  const type=newShiftType.value;
+
+  const type =
+    newShiftType.value;
+
+
+  const date =
+    newShiftDate.value || getToday();
+
 
   const id =
-    employee.toLowerCase().replace(/\s+/g,"_")+
-    "_" +
-    newShiftDate.value+
-    "_" +
-    type+
-    "_" +
+    employee
+      .toLowerCase()
+      .replace(/\s+/g,"_")
+    + "_" +
+    date
+    + "_" +
+    type
+    + "_" +
     Date.now();
 
-  const tasks=[];
 
-  Object.entries(CHECKLIST).forEach(([area,places])=>{
-    places.forEach((title,index)=>{
-      tasks.push({
-        id:area+"_"+index,
-        area,
-        title,
-        done:false,
-        completedAt:null,
-        note:"",
-        photo:null
+  const tasks = [];
+
+
+  Object.entries(CHECKLIST)
+    .forEach(([area,places]) => {
+
+      places.forEach((title,index) => {
+
+        tasks.push({
+
+          id:
+            area + "_" + index,
+
+          area,
+
+          title,
+
+          done:false,
+
+          completedAt:null,
+
+          note:"",
+
+          photo:null
+
+        });
+
       });
+
     });
+
+
+  shifts.push({
+
+    id,
+
+    employee,
+
+    date,
+
+    type,
+
+    location:
+      newShiftLocation.value.trim(),
+
+    notes:
+      newShiftNotes.value.trim(),
+
+    reminder:true,
+
+    startedAt:null,
+
+    endedAt:null,
+
+    reportCreated:false,
+
+    tasks
+
   });
 
-  const shift = {
-    id,
-    employee,
-    date:newShiftDate.value,
-    type,
-    location:newShiftLocation.value.trim(),
-    notes:newShiftNotes.value.trim(),
-    reminder:true,
-    startedAt:null,
-    endedAt:null,
-    reportCreated:false,
-    tasks
-  };
 
-  try{
-    await saveShift(shift);
+  saveData();
 
-    newEmployeeName.value="";
-    newShiftLocation.value="";
-    newShiftNotes.value="";
 
-    alert("✅ تم إنشاء الدور للموظف وحفظه أونلاين");
-  }catch(error){
-    console.error(error);
-    alert("❌ تعذر حفظ الدور أونلاين");
-  }
+  newEmployeeName.value = "";
+  newShiftLocation.value = "";
+  newShiftNotes.value = "";
+
+
+  renderStaffAdmin();
+
+
+  alert("✅ تم إنشاء الدور للموظف");
+
 }
+
+
+/* ======================
+   حالة الدور
+   ====================== */
 
 function getShiftStatus(shift){
-  if(shift.endedAt) return "finished";
-  if(shift.startedAt) return "active";
+
+  if(shift.endedAt){
+    return "finished";
+  }
+
+  if(shift.startedAt){
+    return "active";
+  }
+
   return "upcoming";
+
 }
+
 
 function getStatusText(status){
-  if(status==="active") return "🔵 جاري";
-  if(status==="finished") return "⚪ انتهى";
+
+  if(status === "active"){
+    return "🔵 جاري";
+  }
+
+  if(status === "finished"){
+    return "⚪ انتهى";
+  }
+
   return "🟢 قادم";
+
 }
+
 
 function getCompletedCount(shift){
-  return shift.tasks.filter(t=>t.done).length;
+
+  return shift.tasks
+    .filter(t => t.done)
+    .length;
+
 }
 
-function renderEmployee(){
-  const myShifts=shifts
-    .filter(s=>s.employee.trim().toLowerCase()===currentUser.name.trim().toLowerCase())
-    .sort((a,b)=>b.date.localeCompare(a.date));
 
-  if(myShifts.length===0){
-    employeeShifts.innerHTML=`
+/* ======================
+   شاشة الموظف
+   ====================== */
+
+function renderEmployee(){
+
+  const myShifts =
+    shifts
+      .filter(
+        s =>
+          s.employee
+            .trim()
+            .toLowerCase()
+          ===
+          currentUser.name
+            .trim()
+            .toLowerCase()
+      )
+      .sort(
+        (a,b) =>
+          b.date.localeCompare(a.date)
+      );
+
+
+  if(myShifts.length === 0){
+
+    employeeShifts.innerHTML = `
+
       <div class="card">
-        <h3>لا يوجد دور مسجل باسمك</h3>
+
+        <h3>
+          لا يوجد دور مسجل باسمك
+        </h3>
+
         <p class="small">
-          تأكد أن أدمن الموظفين أضاف الدور بنفس الاسم الذي كتبته.
+          تأكد أن أدمن الموظفين
+          أضاف الدور بنفس الاسم
+          الذي كتبته.
         </p>
-      </div>`;
+
+      </div>
+
+    `;
+
     return;
   }
 
-  employeeShifts.innerHTML=myShifts.map(renderShift).join("");
+
+  employeeShifts.innerHTML =
+    myShifts
+      .map(renderShift)
+      .join("");
+
 }
 
+
 function renderShift(shift){
-  const completed=getCompletedCount(shift);
-  const total=shift.tasks.length;
-  const percentage=Math.round(completed/total*100);
-  const status=getShiftStatus(shift);
-  const type=SHIFT_TYPES[shift.type];
+
+  const completed =
+    getCompletedCount(shift);
+
+  const total =
+    shift.tasks.length;
+
+  const percentage =
+    total
+      ? Math.round(
+          completed / total * 100
+        )
+      : 0;
+
+
+  const status =
+    getShiftStatus(shift);
+
+  const type =
+    SHIFT_TYPES[shift.type];
+
 
   return `
+
     <div class="shift-card">
+
       <div class="shift-head">
+
         <div class="row">
+
           <div>
-            <b>${type.name}</b>
-            <div class="small">${shift.date}</div>
+
+            <b>
+              ${type.name}
+            </b>
+
+            <div class="small">
+              ${shift.date}
+            </div>
+
           </div>
 
           <span class="status status-${status}">
             ${getStatusText(status)}
           </span>
+
         </div>
+
 
         <div class="shift-meta">
-          <div>👤 ${shift.employee}</div>
-          <div>🕐 ${type.start} → ${type.end}</div>
-          <div>📍 ${shift.location || "بدون موقع"}</div>
-          <div>🔔 التنبيه: ${shift.reminder ? "مفعل" : "غير مفعل"}</div>
+
+          <div>
+            👤 ${shift.employee}
+          </div>
+
+          <div>
+            🕐 ${type.start}
+            →
+            ${type.end}
+          </div>
+
+          <div>
+            📍
+            ${shift.location || "بدون موقع"}
+          </div>
+
+          <div>
+            🔔 التنبيه:
+            ${shift.reminder ? "مفعل" : "غير مفعل"}
+          </div>
+
         </div>
+
       </div>
 
+
       <div class="progress-wrap">
+
         <div class="row">
-          <b>الإنجاز</b>
-          <b>${completed} / ${total}</b>
+
+          <b>
+            الإنجاز
+          </b>
+
+          <b>
+            ${completed} / ${total}
+          </b>
+
         </div>
+
 
         <div class="progress">
-          <div style="width:${percentage}%"></div>
+
+          <div
+            style="width:${percentage}%">
+          </div>
+
         </div>
 
-        <span class="small">${percentage}% مكتمل</span>
+
+        <span class="small">
+          ${percentage}% مكتمل
+        </span>
+
 
         ${
           shift.startedAt
-          ? `<div class="success">▶️ بدأ الدور: ${formatDateTime(shift.startedAt)}</div>`
-          : `<button class="btn btn-green" style="width:100%;margin-top:12px"
-             onclick="startShift('${shift.id}')">
-             ▶️ بدء الدور
-             </button>`
+          ?
+          `
+          <div class="success">
+            ▶️ بدأ الدور:
+            ${formatDateTime(shift.startedAt)}
+          </div>
+          `
+          :
+          `
+          <button
+            class="btn btn-green"
+            style="width:100%;margin-top:12px"
+            onclick="startShift('${shift.id}')">
+
+            ▶️ بدء الدور
+
+          </button>
+          `
         }
+
 
         ${
-          shift.startedAt && !shift.endedAt
-          ? `
-          <button class="btn btn-dark" style="width:100%;margin-top:10px"
+          shift.startedAt &&
+          !shift.endedAt
+          ?
+          `
+
+          <button
+            class="btn btn-dark"
+            style="width:100%;margin-top:10px"
             onclick="openChecklist('${shift.id}')">
+
             📋 فتح قائمة الجولات
+
           </button>
 
-          <button class="btn btn-danger" style="width:100%;margin-top:10px"
+
+          <button
+            class="btn btn-danger"
+            style="width:100%;margin-top:10px"
             onclick="finishShift('${shift.id}')">
+
             ✅ إنهاء الدور
-          </button>`
-          :""
+
+          </button>
+
+          `
+          :
+          ""
         }
+
 
         ${
           shift.endedAt
-          ? `
-            <div class="success">
-              ✅ انتهى الدور: ${formatDateTime(shift.endedAt)}
-            </div>
-
-            <button class="btn btn-primary"
-              style="margin-top:10px"
-              onclick="generatePDF('${shift.id}')">
-              📄 فتح التقرير PDF
-            </button>
+          ?
           `
-          :""
-        }
-      </div>
 
-      <div id="checklist_${shift.id}" class="hidden" style="padding:0 12px 15px">
-        ${renderChecklist(shift)}
-      </div>
-    </div>`;
-}
+          <div class="success">
 
-async function startShift(id){
-  const shift=shifts.find(s=>s.id===id);
-  if(!shift) return;
+            ✅ انتهى الدور:
+            ${formatDateTime(shift.endedAt)}
 
-  shift.startedAt=new Date().toISOString();
-
-  try{
-    await saveShift(shift);
-  }catch(error){
-    console.error(error);
-    alert("❌ تعذر بدء الدور أونلاين");
-  }
-}
-
-function openChecklist(id){
-  activeShiftId=id;
-
-  const element=document.getElementById("checklist_"+id);
-  element.classList.toggle("hidden");
-}
-
-function renderChecklist(shift){
-  let html="";
-
-  Object.keys(CHECKLIST).forEach(area=>{
-    const areaTasks=shift.tasks.filter(t=>t.area===area);
-    const done=areaTasks.filter(t=>t.done).length;
-
-    html+=`
-      <div class="area">
-        <div class="area-title">
-          <span>${area}</span>
-          <span>${done}/${areaTasks.length}</span>
-        </div>
-
-        ${areaTasks.map(task=>`
-          <div class="task">
-            <div class="task-main">
-              <button
-                class="check ${task.done ? "done" : ""}"
-                onclick="toggleTask('${shift.id}','${task.id}')">
-                ${task.done ? "✓" : ""}
-              </button>
-
-              <div class="task-title">
-                ${task.title}
-
-                ${
-                  task.completedAt
-                  ? `<div class="task-time">🕐 ${formatTime(task.completedAt)}</div>`
-                  :""
-                }
-              </div>
-            </div>
-
-            <div class="task-actions">
-              <button class="mini"
-                onclick="addTaskNote('${shift.id}','${task.id}')">
-                📝 ملاحظة
-              </button>
-
-              <button class="mini"
-                onclick="addTaskPhoto('${shift.id}','${task.id}')">
-                📷 صورة
-              </button>
-            </div>
-
-            ${task.note ? `<div class="small" style="margin-top:7px">📝 ${task.note}</div>` : ""}
           </div>
-        `).join("")}
+
+
+          <button
+            class="btn btn-primary"
+            style="margin-top:10px"
+            onclick="generatePDF('${shift.id}')">
+
+            📄 فتح التقرير PDF
+
+          </button>
+
+          `
+          :
+          ""
+        }
+
       </div>
-    `;
-  });
 
-  return html;
+
+      <div
+        id="checklist_${shift.id}"
+        class="hidden"
+        style="padding:0 12px 15px">
+
+        ${renderChecklist(shift)}
+
+      </div>
+
+    </div>
+
+  `;
+
 }
 
-async function toggleTask(shiftId,taskId){
-  const shift=shifts.find(s=>s.id===shiftId);
-  const task=shift?.tasks.find(t=>t.id===taskId);
 
-  if(!shift || !task) return;
+/* ======================
+   بدء الدور
+   ====================== */
 
-  if(!shift.startedAt){
-    alert("ابدأ الدور أولاً");
-    return;
-  }
+function startShift(id){
 
-  task.done=!task.done;
-  task.completedAt=task.done ? new Date().toISOString() : null;
-
-  try{
-    await saveShift(shift);
-  }catch(error){
-    console.error(error);
-    alert("❌ تعذر حفظ التشطيب أونلاين");
-  }
-
-  setTimeout(()=>{
-    const checklist=document.getElementById("checklist_"+shiftId);
-    if(checklist) checklist.classList.remove("hidden");
-  },0);
-}
-
-async function addTaskNote(shiftId,taskId){
-  const shift=shifts.find(s=>s.id===shiftId);
-  const task=shift?.tasks.find(t=>t.id===taskId);
-
-  if(!shift || !task) return;
-
-  const note=prompt("📝 اكتب الملاحظة:",task.note || "");
-
-  if(note!==null){
-    task.note=note;
-
-    try{
-      await saveShift(shift);
-    }catch(error){
-      console.error(error);
-      alert("❌ تعذر حفظ الملاحظة أونلاين");
-    }
-  }
-}
-
-function addTaskPhoto(shiftId,taskId){
-  alert(
-    "📷 زر الصورة جاهز في التصميم.\n" +
-    "سنربطه بـ Firebase Storage في الخطوة التالية."
-  );
-}
-
-function getMissingItems(shift){
-  return shift.tasks.filter(t=>!t.done);
-}
-
-async function finishShift(id){
-  const shift=shifts.find(s=>s.id===id);
-  if(!shift) return;
-
-  const missing=getMissingItems(shift);
-
-  if(missing.length>0){
-    const first=missing.slice(0,8)
-      .map(t=>"• "+t.area+" — "+t.title)
-      .join("\n");
-
-    alert(
-      "⚠️ لا يمكن إنهاء الدور.\n\n" +
-      "باقي عليك " + missing.length + " نقطة:\n\n" +
-      first +
-      (missing.length>8 ? "\n\n... ويوجد المزيد" : "")
+  const shift =
+    shifts.find(
+      s => s.id === id
     );
 
+  if(!shift){
     return;
   }
 
-  shift.endedAt=new Date().toISOString();
 
-  try{
-    await saveShift(shift);
-  }catch(error){
-    console.error(error);
-    alert("❌ تعذر إنهاء الدور أونلاين");
-    return;
+  if(!shift.startedAt){
+
+    shift.startedAt =
+      new Date().toISOString();
+
   }
 
-  setTimeout(()=>{
-    if(confirm("✅ اكتمل الدور 100%.\nهل تريد إنشاء التقرير PDF الآن؟")){
-      generatePDF(id);
-    }
-  },300);
+
+  saveData();
+
+  renderEmployee();
+
 }
 
-function renderStaffAdmin(){
-  const total=shifts.length;
-  const completed=shifts.filter(s=>s.endedAt).length;
-  const active=shifts.filter(s=>s.startedAt&&!s.endedAt).length;
 
-  const missing=shifts.filter(s=>
-    s.startedAt &&
-    !s.endedAt &&
-    getMissingItems(s).length>0
-  ).length;
+/* ======================
+   قائمة الجولات
+   ====================== */
 
-  totalShiftStat.textContent=total;
-  completedShiftStat.textContent=completed;
-  activeShiftStat.textContent=active;
-  missingShiftStat.textContent=missing;
+function openChecklist(id){
 
-  if(total===0){
-    adminShiftList.innerHTML=`
-      <div class="card" style="margin-top:14px">
-        لا توجد أدوار حتى الآن.
-      </div>`;
-    return;
+  activeShiftId = id;
+
+  const element =
+    document.getElementById(
+      "checklist_" + id
+    );
+
+  if(element){
+
+    element.classList.toggle(
+      "hidden"
+    );
+
   }
 
-  adminShiftList.innerHTML=`
-    <h3 style="margin-top:22px">متابعة الموظفين</h3>
-    ${shifts.slice().reverse().map(shift=>{
-      const done=getCompletedCount(shift);
-      const remaining=shift.tasks.length-done;
+}
 
-      return `
-        <div class="card">
-          <div class="row">
-            <b>👤 ${shift.employee}</b>
-            <span class="status status-${getShiftStatus(shift)}">
-              ${getStatusText(getShiftStatus(shift))}
+
+function renderChecklist(shift){
+
+  let html = "";
+
+
+  Object.keys(CHECKLIST)
+    .forEach(area => {
+
+      const areaTasks =
+        shift.tasks.filter(
+          t => t.area === area
+        );
+
+
+      const done =
+        areaTasks.filter(
+          t => t.done
+        ).length;
+
+
+      html += `
+
+        <div class="area">
+
+          <div class="area-title">
+
+            <span>
+              ${area}
             </span>
+
+            <span>
+              ${done}/${areaTasks.length}
+            </span>
+
           </div>
 
-          <p class="small" style="margin-top:8px">
-            ${SHIFT_TYPES[shift.type].name} — ${shift.date}
-          </p>
-
-          <p>
-            ✅ ${done}/${shift.tasks.length}
-            &nbsp; | &nbsp;
-            ⚠️ باقي ${remaining}
-          </p>
-
-          ${shift.startedAt ? `<p class="small">▶️ ${formatDateTime(shift.startedAt)}</p>` : ""}
 
           ${
-            shift.endedAt
-            ? `
-              <button class="btn btn-primary"
-                onclick="generatePDF('${shift.id}')">
-                📄 التقرير PDF
-              </button>
-            `
-            :""
+            areaTasks.map(
+              task => `
+
+              <div class="task">
+
+                <div class="task-main">
+
+                  <button
+                    class="check ${task.done ? "done" : ""}"
+                    onclick="toggleTask('${shift.id}','${task.id}')">
+
+                    ${task.done ? "✓" : ""}
+
+                  </button>
+
+
+                  <div class="task-title">
+
+                    ${task.title}
+
+                    ${
+                      task.completedAt
+                      ?
+                      `
+                      <div class="task-time">
+
+                        🕐
+                        ${formatTime(task.completedAt)}
+
+                      </div>
+                      `
+                      :
+                      ""
+                    }
+
+                  </div>
+
+                </div>
+
+
+                <div class="task-actions">
+
+                  <button
+                    class="mini"
+                    onclick="addTaskNote('${shift.id}','${task.id}')">
+
+                    📝 ملاحظة
+
+                  </button>
+
+
+                  <button
+                    class="mini"
+                    onclick="addTaskPhoto('${shift.id}','${task.id}')">
+
+                    📷 صورة
+
+                  </button>
+
+                </div>
+
+
+                ${
+                  task.note
+                  ?
+                  `
+                  <div
+                    class="small"
+                    style="margin-top:7px">
+
+                    📝 ${escapeHTML(task.note)}
+
+                  </div>
+                  `
+                  :
+                  ""
+                }
+
+              </div>
+
+              `
+            ).join("")
           }
+
         </div>
+
       `;
-    }).join("")}
-  `;
+
+    });
+
+
+  return html;
+
 }
 
-function formatTime(value){
-  return new Date(value).toLocaleTimeString("en-US",{
-    hour:"numeric",
-    minute:"2-digit"
-  });
-}
 
-function formatDateTime(value){
-  return new Date(value).toLocaleString("ar-SA",{
-    dateStyle:"medium",
-    timeStyle:"short"
-  });
-}
+/* ======================
+   تشطيب نقطة
+   ====================== */
 
-async function generatePDF(id){
-  const shift=shifts.find(s=>s.id===id);
+function toggleTask(shiftId,taskId){
 
-  if(!shift) return;
+  const shift =
+    shifts.find(
+      s => s.id === shiftId
+    );
 
-  if(getMissingItems(shift).length>0){
-    alert("لا يمكن إنشاء التقرير النهائي قبل إكمال جميع النقاط.");
+
+  if(!shift){
     return;
   }
 
-  const type=SHIFT_TYPES[shift.type];
 
-  pdfHeader.innerHTML=`
-    <p><b>👤 الموظف:</b> ${shift.employee}</p>
-    <p><b>📅 التاريخ:</b> ${shift.date}</p>
-    <p><b>الشفت:</b> ${type.name}</p>
-    <p><b>🕐 بداية الدور:</b> ${shift.startedAt ? formatDateTime(shift.startedAt) : "-"}</p>
-    <p><b>🕐 نهاية الدور:</b> ${shift.endedAt ? formatDateTime(shift.endedAt) : "-"}</p>
-    <p><b>📍 الموقع:</b> ${shift.location || "-"}</p>
+  const task =
+    shift.tasks.find(
+      t => t.id === taskId
+    );
+
+
+  if(!task){
+    return;
+  }
+
+
+  if(!shift.startedAt){
+
+    alert("ابدأ الدور أولاً");
+
+    return;
+  }
+
+
+  task.done = !task.done;
+
+
+  task.completedAt =
+    task.done
+      ? new Date().toISOString()
+      : null;
+
+
+  saveData();
+
+  renderEmployee();
+
+
+  setTimeout(() => {
+
+    const checklist =
+      document.getElementById(
+        "checklist_" + shiftId
+      );
+
+    if(checklist){
+
+      checklist
+        .classList
+        .remove("hidden");
+
+    }
+
+  },0);
+
+}
+
+
+/* ======================
+   الملاحظات
+   ====================== */
+
+function addTaskNote(
+  shiftId,
+  taskId
+){
+
+  const shift =
+    shifts.find(
+      s => s.id === shiftId
+    );
+
+
+  if(!shift){
+    return;
+  }
+
+
+  const task =
+    shift.tasks.find(
+      t => t.id === taskId
+    );
+
+
+  if(!task){
+    return;
+  }
+
+
+  const note =
+    prompt(
+      "📝 اكتب الملاحظة:",
+      task.note || ""
+    );
+
+
+  if(note !== null){
+
+    task.note = note;
+
+    saveData();
+
+    renderEmployee();
+
+
+    setTimeout(() => {
+
+      const checklist =
+        document.getElementById(
+          "checklist_" + shiftId
+        );
+
+      if(checklist){
+
+        checklist
+          .classList
+          .remove("hidden");
+
+      }
+
+    },0);
+
+  }
+
+}
+
+
+/* ======================
+   الصور
+   ====================== */
+
+function addTaskPhoto(
+  shiftId,
+  taskId
+){
+
+  alert(
+    "📷 رفع الصور سيتم ربطه لاحقاً مع Firebase Storage."
+  );
+
+}
+
+
+/* ======================
+   النقاط الناقصة
+   ====================== */
+
+function getMissingItems(shift){
+
+  return shift.tasks.filter(
+    t => !t.done
+  );
+
+}
+
+
+/* ======================
+   إنهاء الدور
+   يسمح بوجود NO
+   ====================== */
+
+function finishShift(id){
+
+  const shift =
+    shifts.find(
+      s => s.id === id
+    );
+
+
+  if(!shift){
+    return;
+  }
+
+
+  const missing =
+    getMissingItems(shift);
+
+
+  let message =
+    "هل تريد إنهاء الدور؟";
+
+
+  if(missing.length > 0){
+
+    message +=
+      "\n\n⚠️ يوجد " +
+      missing.length +
+      " نقطة غير مكتملة.";
+
+    message +=
+      "\nستظهر في التقرير النهائي كـ NO.";
+
+  }
+
+
+  if(!confirm(message)){
+    return;
+  }
+
+
+  shift.endedAt =
+    new Date().toISOString();
+
+
+  saveData();
+
+  renderEmployee();
+
+
+  setTimeout(() => {
+
+    if(
+      confirm(
+        "✅ تم إنهاء الدور.\n\nهل تريد إنشاء التقرير PDF الآن؟"
+      )
+    ){
+
+      generatePDF(id);
+
+    }
+
+  },300);
+
+}
+
+
+/* ======================
+   أدمن الموظفين
+   ====================== */
+
+function renderStaffAdmin(){
+
+  const total =
+    shifts.length;
+
+
+  const completed =
+    shifts.filter(
+      s => s.endedAt
+    ).length;
+
+
+  const active =
+    shifts.filter(
+      s =>
+        s.startedAt &&
+        !s.endedAt
+    ).length;
+
+
+  const missing =
+    shifts.filter(
+      s =>
+        s.startedAt &&
+        !s.endedAt &&
+        getMissingItems(s).length > 0
+    ).length;
+
+
+  totalShiftStat.textContent =
+    total;
+
+  completedShiftStat.textContent =
+    completed;
+
+  activeShiftStat.textContent =
+    active;
+
+  missingShiftStat.textContent =
+    missing;
+
+
+  if(total === 0){
+
+    adminShiftList.innerHTML = `
+
+      <div
+        class="card"
+        style="margin-top:14px">
+
+        لا توجد أدوار حتى الآن.
+
+      </div>
+
+    `;
+
+    return;
+  }
+
+
+  adminShiftList.innerHTML = `
+
+    <h3 style="margin-top:22px">
+      متابعة الموظفين
+    </h3>
+
+
+    ${
+      shifts
+        .slice()
+        .reverse()
+        .map(shift => {
+
+          const done =
+            getCompletedCount(shift);
+
+          const remaining =
+            shift.tasks.length - done;
+
+
+          return `
+
+            <div class="card">
+
+              <div class="row">
+
+                <b>
+                  👤 ${shift.employee}
+                </b>
+
+                <span
+                  class="status status-${getShiftStatus(shift)}">
+
+                  ${getStatusText(getShiftStatus(shift))}
+
+                </span>
+
+              </div>
+
+
+              <p
+                class="small"
+                style="margin-top:8px">
+
+                ${SHIFT_TYPES[shift.type].name}
+                —
+                ${shift.date}
+
+              </p>
+
+
+              <p>
+
+                ✅ ${done}/${shift.tasks.length}
+
+                &nbsp; | &nbsp;
+
+                ⚠️ باقي ${remaining}
+
+              </p>
+
+
+              ${
+                shift.startedAt
+                ?
+                `
+                <p class="small">
+                  ▶️
+                  ${formatDateTime(shift.startedAt)}
+                </p>
+                `
+                :
+                ""
+              }
+
+
+              ${
+                shift.endedAt
+                ?
+                `
+
+                <button
+                  class="btn btn-primary"
+                  onclick="generatePDF('${shift.id}')">
+
+                  📄 التقرير PDF
+
+                </button>
+
+                `
+                :
+                ""
+              }
+
+            </div>
+
+          `;
+
+        })
+        .join("")
+    }
+
   `;
 
-  pdfRows.innerHTML=shift.tasks.map(t=>`
-    <tr>
-      <td>${t.area}</td>
-      <td>${t.title}</td>
-      <td>${t.completedAt ? formatTime(t.completedAt) : "-"}</td>
-      <td>✅ تم</td>
-      <td>${t.note || ""}</td>
-    </tr>
-  `).join("");
+}
 
-  const report=document.getElementById("reportPDF");
 
-  const canvas=await html2canvas(report,{
-    scale:2,
-    backgroundColor:"#ffffff"
-  });
+/* ======================
+   الوقت
+   ====================== */
 
-  const imgData=canvas.toDataURL("image/jpeg",0.95);
+function formatTime(value){
 
-  const {jsPDF}=window.jspdf;
-  const pdf=new jsPDF("p","mm","a4");
+  if(!value){
+    return "";
+  }
 
-  const pageWidth=210;
-  const pageHeight=297;
-  const margin=6;
-  const usableWidth=pageWidth-(margin*2);
 
-  const imgWidth=usableWidth;
-  const imgHeight=canvas.height*imgWidth/canvas.width;
+  return new Date(value)
+    .toLocaleTimeString(
+      "en-US",
+      {
+        hour:"numeric",
+        minute:"2-digit",
+        hour12:true
+      }
+    );
 
-  let heightLeft=imgHeight;
-  let position=margin;
+}
+
+
+function formatDateTime(value){
+
+  if(!value){
+    return "";
+  }
+
+
+  return new Date(value)
+    .toLocaleString(
+      "ar-SA",
+      {
+        dateStyle:"medium",
+        timeStyle:"short"
+      }
+    );
+
+}
+
+
+function formatPDFTime(value){
+
+  if(!value){
+    return "";
+  }
+
+
+  return new Date(value)
+    .toLocaleTimeString(
+      "en-US",
+      {
+        hour:"numeric",
+        minute:"2-digit",
+        hour12:true
+      }
+    );
+
+}
+
+
+/* ======================
+   حماية النص
+   ====================== */
+
+function escapeHTML(value){
+
+  return String(value ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+
+}
+
+
+/* ======================
+   PDF
+   ====================== */
+
+async function generatePDF(id){
+
+  const shift =
+    shifts.find(
+      s => s.id === id
+    );
+
+
+  if(!shift){
+
+    alert("الدور غير موجود.");
+
+    return;
+  }
+
+
+  const type =
+    SHIFT_TYPES[shift.type];
+
+
+  const shiftDate =
+    new Date(
+      shift.date + "T12:00:00"
+    );
+
+
+  const dayName =
+    shiftDate.toLocaleDateString(
+      "en-US",
+      {
+        weekday:"long"
+      }
+    );
+
+
+  const formattedDate =
+    shiftDate.toLocaleDateString(
+      "en-GB",
+      {
+        day:"2-digit",
+        month:"2-digit",
+        year:"2-digit"
+      }
+    );
+
+
+  document
+    .getElementById("pdfDateCell")
+    .innerHTML =
+      escapeHTML(formattedDate);
+
+
+  document
+    .getElementById("pdfDayCell")
+    .innerHTML =
+      escapeHTML(dayName);
+
+
+  document
+    .getElementById("pdfEmployeeCell")
+    .innerHTML =
+      `<b>${escapeHTML(shift.employee)}</b>`;
+
+
+  document
+    .getElementById("pdfShiftCell")
+    .innerHTML =
+      escapeHTML(type.pdfName);
+
+
+  let rows = "";
+
+
+  Object.keys(CHECKLIST)
+    .forEach(area => {
+
+      const areaTasks =
+        shift.tasks.filter(
+          task => task.area === area
+        );
+
+
+      areaTasks.forEach(
+        (task,index) => {
+
+
+          rows += "<tr>";
+
+
+          if(index === 0){
+
+            rows += `
+
+              <td
+                rowspan="${areaTasks.length}"
+                class="pdf-area-cell">
+
+                ${escapeHTML(area)}
+
+              </td>
+
+            `;
+
+          }
+
+
+          rows += `
+
+            <td class="pdf-place-cell">
+
+              ${escapeHTML(task.title)}
+
+            </td>
+
+
+            <td class="pdf-time-cell">
+
+              ${
+                task.completedAt
+                ?
+                escapeHTML(
+                  formatPDFTime(
+                    task.completedAt
+                  )
+                )
+                :
+                ""
+              }
+
+            </td>
+
+
+            <td
+              class="pdf-status-cell ${task.done ? "" : "pdf-no"}">
+
+              ${
+                task.done
+                  ? "Yes"
+                  : "NO"
+              }
+
+            </td>
+
+
+            <td class="pdf-remarks-cell">
+
+              ${escapeHTML(task.note || "")}
+
+            </td>
+
+
+          </tr>
+
+          `;
+
+        }
+      );
+
+    });
+
+
+  document
+    .getElementById("pdfRows")
+    .innerHTML = rows;
+
+
+  const report =
+    document.getElementById(
+      "reportPDF"
+    );
+
+
+  /* ننتظر حتى يرسم المتصفح الجدول بالكامل */
+
+  await new Promise(
+    resolve =>
+      setTimeout(resolve,150)
+  );
+
+
+  const canvas =
+    await html2canvas(
+      report,
+      {
+        scale:2,
+        backgroundColor:"#ffffff",
+        useCORS:true,
+        logging:false,
+        windowWidth:1120
+      }
+    );
+
+
+  const imgData =
+    canvas.toDataURL(
+      "image/jpeg",
+      0.98
+    );
+
+
+  const { jsPDF } =
+    window.jspdf;
+
+
+  /*
+    حجم A4 عمودي.
+    الهدف وضع النموذج كله قريباً
+    من الورقة الأصلية.
+  */
+
+  const pdf =
+    new jsPDF(
+      "p",
+      "mm",
+      "a4"
+    );
+
+
+  const pageWidth = 210;
+  const pageHeight = 297;
+
+  const margin = 3;
+
+  const usableWidth =
+    pageWidth - (margin * 2);
+
+  const usableHeight =
+    pageHeight - (margin * 2);
+
+
+  /*
+    نحاول أولاً تصغير التقرير
+    حتى يدخل في صفحة واحدة.
+  */
+
+  const widthRatio =
+    usableWidth / canvas.width;
+
+  const heightRatio =
+    usableHeight / canvas.height;
+
+
+  const ratio =
+    Math.min(
+      widthRatio,
+      heightRatio
+    );
+
+
+  const finalWidth =
+    canvas.width * ratio;
+
+  const finalHeight =
+    canvas.height * ratio;
+
+
+  const x =
+    (pageWidth - finalWidth) / 2;
+
+  const y =
+    margin;
+
 
   pdf.addImage(
     imgData,
     "JPEG",
-    margin,
-    position,
-    imgWidth,
-    imgHeight
+    x,
+    y,
+    finalWidth,
+    finalHeight
   );
 
-  heightLeft-=pageHeight;
 
-  while(heightLeft>0){
-    position=heightLeft-imgHeight+margin;
+  const safeName =
+    shift.employee
+      .replace(
+        /[^\w\u0600-\u06FF]+/g,
+        "_"
+      );
 
-    pdf.addPage();
-
-    pdf.addImage(
-      imgData,
-      "JPEG",
-      margin,
-      position,
-      imgWidth,
-      imgHeight
-    );
-
-    heightLeft-=pageHeight;
-  }
-
-  const safeName=shift.employee.replace(/\s+/g,"_");
 
   pdf.save(
     `Daily_Patrol_${safeName}_${shift.date}.pdf`
   );
 
-  shift.reportCreated=true;
 
-  try{
-    await saveShift(shift);
-  }catch(error){
-    console.error(error);
-  }
+  shift.reportCreated = true;
+
+  saveData();
+
 }
 
+
+/* ======================
+   إعدادات التطبيق
+   ====================== */
+
 function saveAppSettings(){
-  localStorage.setItem("adwari_app_name",settingAppName.value);
-  localStorage.setItem("adwari_checklist_title",settingChecklistTitle.value);
-  localStorage.setItem("adwari_theme",settingTheme.value);
+
+  localStorage.setItem(
+    "adwari_app_name",
+    settingAppName.value
+  );
+
+
+  localStorage.setItem(
+    "adwari_checklist_title",
+    settingChecklistTitle.value
+  );
+
+
+  localStorage.setItem(
+    "adwari_theme",
+    settingTheme.value
+  );
+
 
   applySettings();
 
-  alert("✅ تم حفظ إعدادات التطبيق");
+
+  alert(
+    "✅ تم حفظ إعدادات التطبيق"
+  );
+
 }
+
 
 function loadAppSettings(){
-  settingAppName.value=
-    localStorage.getItem("adwari_app_name") || "أدواري";
 
-  settingChecklistTitle.value=
-    localStorage.getItem("adwari_checklist_title") || "الجولات اليومية";
+  settingAppName.value =
+    localStorage.getItem(
+      "adwari_app_name"
+    ) || "أدواري";
 
-  settingTheme.value=
-    localStorage.getItem("adwari_theme") || "dark";
+
+  settingChecklistTitle.value =
+    localStorage.getItem(
+      "adwari_checklist_title"
+    ) || "الجولات اليومية";
+
+
+  settingTheme.value =
+    localStorage.getItem(
+      "adwari_theme"
+    ) || "dark";
+
 }
+
 
 function applySettings(){
-  const appName=
-    localStorage.getItem("adwari_app_name") || "أدواري";
 
-  document.title=appName;
+  const appName =
+    localStorage.getItem(
+      "adwari_app_name"
+    ) || "أدواري";
 
-  const theme=
-    localStorage.getItem("adwari_theme") || "dark";
 
-  if(theme==="light"){
-    document.documentElement.style.setProperty("--bg","#f3f6fb");
-    document.documentElement.style.setProperty("--card","#ffffff");
-    document.documentElement.style.setProperty("--card2","#edf2fa");
-    document.documentElement.style.setProperty("--text","#142033");
-    document.documentElement.style.setProperty("--muted","#607089");
-    document.documentElement.style.setProperty("--line","#d5deeb");
+  document.title =
+    appName;
+
+
+  const theme =
+    localStorage.getItem(
+      "adwari_theme"
+    ) || "dark";
+
+
+  if(theme === "light"){
+
+    document
+      .documentElement
+      .style
+      .setProperty(
+        "--bg",
+        "#f3f6fb"
+      );
+
+
+    document
+      .documentElement
+      .style
+      .setProperty(
+        "--card",
+        "#ffffff"
+      );
+
+
+    document
+      .documentElement
+      .style
+      .setProperty(
+        "--card2",
+        "#edf2fa"
+      );
+
+
+    document
+      .documentElement
+      .style
+      .setProperty(
+        "--text",
+        "#142033"
+      );
+
+
+    document
+      .documentElement
+      .style
+      .setProperty(
+        "--muted",
+        "#607089"
+      );
+
+
+    document
+      .documentElement
+      .style
+      .setProperty(
+        "--line",
+        "#d5deeb"
+      );
+
   }
+
 }
 
+
+/* ======================
+   تشغيل التطبيق
+   ====================== */
+
 applySettings();
+
 renderStaffAdmin();
+
 </script>
 
 </body>
 </html>
-'''
-
-path = "/mnt/data/index.html"
-with open(path, "w", encoding="utf-8") as f:
-    f.write(html)
-
-print(f"تم إنشاء الملف: {path}")
-print(f"الحجم: {len(html):,} حرف")
