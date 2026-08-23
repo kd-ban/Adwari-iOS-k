@@ -12,6 +12,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-storage-compat.js"></script>
 
 <style>
 
@@ -61,9 +62,9 @@ padding:18px 14px 110px;
 }
 
 .logo{
-width:78px;
-height:78px;
-border-radius:22px;
+width:110px;
+height:110px;
+border-radius:24px;
 display:grid;
 place-items:center;
 margin:30px auto 15px;
@@ -116,6 +117,10 @@ background:#0f1828;
 padding:13px;
 border-radius:13px;
 outline:none;
+}
+
+input[type="file"]{
+padding:10px;
 }
 
 textarea{
@@ -400,6 +405,22 @@ width:auto;
 transform:scale(1.3);
 }
 
+.preview-box{
+margin-top:10px;
+border:1px solid var(--line);
+border-radius:14px;
+padding:10px;
+background:#0f1828;
+text-align:center;
+}
+
+.preview-box img{
+max-width:100%;
+max-height:220px;
+border-radius:12px;
+object-fit:cover;
+}
+
 /* PDF */
 
 #reportPDF{
@@ -503,7 +524,6 @@ grid-template-columns:1fr;
 
 <body>
 
-
 <!-- LOGIN -->
 
 <div id="loginScreen" class="screen">
@@ -524,85 +544,47 @@ grid-template-columns:1fr;
 
 <div class="role-tabs">
 
-<button
-id="employeeTab"
-class="active"
-onclick="setRole('employee')">
+<button id="employeeTab" class="active" onclick="setRole('employee')">
 👤 موظف
 </button>
 
-<button
-id="staffTab"
-onclick="setRole('staffAdmin')">
+<button id="staffTab" onclick="setRole('staffAdmin')">
 👑 أدمن الموظفين
 </button>
 
-<button
-id="appTab"
-onclick="setRole('appAdmin')">
+<button id="appTab" onclick="setRole('appAdmin')">
 🛠️ أدمن التطبيق
 </button>
 
 </div>
 
-
 <div id="employeeLogin">
 
 <div class="field">
-
-<label>
-اسم الموظف
-</label>
-
-<input
-id="employeeNameInput"
-placeholder="اكتب اسمك">
-
+<label>اسم الموظف</label>
+<input id="employeeNameInput" placeholder="اكتب اسمك">
 </div>
 
-<button
-class="btn btn-primary"
-onclick="loginEmployee()">
-
+<button class="btn btn-primary" onclick="loginEmployee()">
 دخول
-
 </button>
 
 </div>
 
-
-<div
-id="adminLogin"
-class="hidden">
+<div id="adminLogin" class="hidden">
 
 <div class="field">
-
-<label>
-اسم المستخدم
-</label>
-
+<label>اسم المستخدم</label>
 <input id="adminUser">
-
 </div>
 
 <div class="field">
-
-<label>
-كلمة المرور
-</label>
-
-<input
-id="adminPass"
-type="password">
-
+<label>كلمة المرور</label>
+<input id="adminPass" type="password">
 </div>
 
-<button
-class="btn btn-primary"
-onclick="loginAdmin()">
-
+<button class="btn btn-primary" onclick="loginAdmin()">
 تسجيل الدخول
-
 </button>
 
 </div>
@@ -610,509 +592,240 @@ onclick="loginAdmin()">
 <div id="loginMessage"></div>
 
 </div>
-
 </div>
-
 
 <!-- EMPLOYEE -->
 
-<div
-id="employeeScreen"
-class="screen hidden">
+<div id="employeeScreen" class="screen hidden">
 
 <div class="topbar">
-
 <div>
-
-<h2 id="employeeWelcome">
-مرحباً
-</h2>
-
-<span
-class="small"
-id="onlineStatus">
-
-🟠 جاري الاتصال...
-
-</span>
-
+<h2 id="employeeWelcome">مرحباً</h2>
+<span class="small" id="onlineStatus">🟠 جاري الاتصال...</span>
 </div>
 
-<button
-class="btn btn-dark"
-onclick="logout()">
-
-خروج
-
-</button>
-
+<button class="btn btn-dark" onclick="logout()">خروج</button>
 </div>
 
 <div id="employeeShifts"></div>
 
 </div>
 
+<!-- STAFF ADMIN -->
 
-<!-- ALI ADMIN -->
-
-<div
-id="staffAdminScreen"
-class="screen hidden">
+<div id="staffAdminScreen" class="screen hidden">
 
 <div class="topbar">
 
 <div>
-
-<h2>
-👑 إدارة الموظفين
-</h2>
-
-<span class="small">
-Ali
-</span>
-
+<h2>👑 إدارة الموظفين</h2>
+<span class="small">Ali</span>
 </div>
 
-<button
-class="btn btn-dark"
-onclick="logout()">
-
-خروج
-
-</button>
+<button class="btn btn-dark" onclick="logout()">خروج</button>
 
 </div>
-
 
 <div class="admin-grid">
 
 <div class="stat">
-
 إجمالي الشفتات
-
-<b id="totalShiftStat">
-0
-</b>
-
+<b id="totalShiftStat">0</b>
 </div>
 
 <div class="stat">
-
 المكتملة
-
-<b id="completedShiftStat">
-0
-</b>
-
+<b id="completedShiftStat">0</b>
 </div>
 
 <div class="stat">
-
 الجارية
-
-<b id="activeShiftStat">
-0
-</b>
-
+<b id="activeShiftStat">0</b>
 </div>
 
 <div class="stat">
-
 باقي مهام
-
-<b id="missingShiftStat">
-0
-</b>
-
+<b id="missingShiftStat">0</b>
 </div>
 
 </div>
 
+<div class="card" style="margin-top:14px">
 
-<div
-class="card"
-style="margin-top:14px">
-
-<h3>
-➕ إنشاء شفت مشترك
-</h3>
-
+<h3>➕ إنشاء شفت مشترك</h3>
 
 <div class="field">
-
-<label>
-الشفت
-</label>
+<label>الشفت</label>
 
 <select id="newShiftType">
-
-<option value="morning">
-🌅 صباحي
-</option>
-
-<option value="evening">
-🌆 مسائي
-</option>
-
-<option value="night">
-🌙 ليلي
-</option>
-
+<option value="morning">🌅 صباحي</option>
+<option value="evening">🌆 مسائي</option>
+<option value="night">🌙 ليلي</option>
 </select>
-
 </div>
 
-
 <div class="field">
-
-<label>
-التاريخ
-</label>
-
-<input
-id="newShiftDate"
-type="date">
-
+<label>التاريخ</label>
+<input id="newShiftDate" type="date">
 </div>
 
-
 <div class="field">
-
-<label>
-📍 الموقع - اختياري
-</label>
-
+<label>📍 الموقع - اختياري</label>
 <input id="newShiftLocation">
-
 </div>
-
 
 <div class="field">
-
-<label>
-📝 ملاحظات
-</label>
-
+<label>📝 ملاحظات</label>
 <textarea id="newShiftNotes"></textarea>
-
 </div>
 
-
-<button
-class="btn btn-green"
-style="width:100%"
-onclick="createSharedShift()">
-
+<button class="btn btn-green" style="width:100%" onclick="createSharedShift()">
 إنشاء الشفت
-
 </button>
 
 </div>
-
 
 <div id="adminShiftList"></div>
 
 </div>
 
-
 <!-- SUPER ADMIN -->
 
-<div
-id="appAdminScreen"
-class="screen hidden">
+<div id="appAdminScreen" class="screen hidden">
 
 <div class="topbar">
 
 <div>
-
-<h2>
-🛠️ لوحة التحكم الكاملة
-</h2>
-
-<span class="small">
-Khalid Al-Spoty
-</span>
-
+<h2>🛠️ لوحة التحكم الكاملة</h2>
+<span class="small">Khalid Al-Spoty</span>
 </div>
 
-<button
-class="btn btn-dark"
-onclick="logout()">
-
-خروج
-
-</button>
+<button class="btn btn-dark" onclick="logout()">خروج</button>
 
 </div>
-
 
 <div class="card">
 
-<h3>
-🎨 شكل التطبيق
-</h3>
-
+<h3>🎨 شكل التطبيق</h3>
 
 <div class="field">
-
-<label>
-اسم التطبيق
-</label>
-
+<label>اسم التطبيق</label>
 <input id="settingAppName">
-
 </div>
 
-
 <div class="field">
-
-<label>
-رابط صورة الشعار
-</label>
-
-<input
-id="settingLogo"
-placeholder="https://...">
-
+<label>🖼️ صورة الشعار</label>
+<input id="settingLogoFile" type="file" accept="image/*">
 </div>
 
+<div id="logoPreview" class="preview-box hidden"></div>
 
 <div class="field">
-
-<label>
-رابط صورة الخلفية
-</label>
-
-<input
-id="settingBackground"
-placeholder="https://...">
-
+<label>🌄 صورة الخلفية</label>
+<input id="settingBackgroundFile" type="file" accept="image/*">
 </div>
 
+<div id="backgroundPreview" class="preview-box hidden"></div>
 
 <div class="field">
-
-<label>
-الوضع
-</label>
+<label>الوضع</label>
 
 <select id="settingTheme">
-
-<option value="dark">
-داكن
-</option>
-
-<option value="light">
-فاتح
-</option>
-
+<option value="dark">داكن</option>
+<option value="light">فاتح</option>
 </select>
 
 </div>
 
-
-<button
-class="btn btn-primary"
-onclick="saveAppSettings()">
-
+<button class="btn btn-primary" onclick="saveAppSettings()">
 حفظ شكل التطبيق
-
 </button>
 
 </div>
 
-
 <div class="card">
 
-<h3>
-⚙️ خصائص التطبيق
-</h3>
-
+<h3>⚙️ خصائص التطبيق</h3>
 
 <div class="switch-line">
-
-<span>
-📝 السماح بالملاحظات
-</span>
-
-<input
-id="featureNotes"
-type="checkbox">
-
+<span>📝 السماح بالملاحظات</span>
+<input id="featureNotes" type="checkbox">
 </div>
-
 
 <div class="switch-line">
-
-<span>
-📷 السماح بالكاميرا
-</span>
-
-<input
-id="featureCamera"
-type="checkbox">
-
+<span>📷 السماح بالكاميرا</span>
+<input id="featureCamera" type="checkbox">
 </div>
-
 
 <div class="switch-line">
-
-<span>
-📍 إظهار الموقع
-</span>
-
-<input
-id="featureLocation"
-type="checkbox">
-
+<span>📍 إظهار الموقع</span>
+<input id="featureLocation" type="checkbox">
 </div>
-
 
 <div class="switch-line">
-
-<span>
-🔔 التنبيهات
-</span>
-
-<input
-id="featureReminder"
-type="checkbox">
-
+<span>🔔 التنبيهات</span>
+<input id="featureReminder" type="checkbox">
 </div>
-
 
 <div class="switch-line">
-
-<span>
-📷 إلزام إثبات الزيارة
-</span>
-
-<input
-id="featureRequirePhoto"
-type="checkbox">
-
+<span>📷 إلزام إثبات الزيارة</span>
+<input id="featureRequirePhoto" type="checkbox">
 </div>
 
-
-<button
-class="btn btn-primary"
-style="margin-top:12px"
-onclick="saveFeatures()">
-
+<button class="btn btn-primary" style="margin-top:12px" onclick="saveFeatures()">
 حفظ الخصائص
-
 </button>
 
 </div>
-
 
 <div class="card">
 
-<h3>
-🕐 إعدادات الشفتات
-</h3>
-
+<h3>🕐 إعدادات الشفتات</h3>
 
 <div class="field">
-
-<label>
-بداية الصباحي
-</label>
-
-<input
-id="morningStart"
-placeholder="8:00 AM">
-
+<label>بداية الصباحي</label>
+<input id="morningStart" placeholder="8:00 AM">
 </div>
 
 <div class="field">
-
-<label>
-نهاية الصباحي
-</label>
-
-<input
-id="morningEnd"
-placeholder="5:00 PM">
-
-</div>
-
-
-<div class="field">
-
-<label>
-بداية المسائي
-</label>
-
-<input
-id="eveningStart"
-placeholder="2:00 PM">
-
+<label>نهاية الصباحي</label>
+<input id="morningEnd" placeholder="5:00 PM">
 </div>
 
 <div class="field">
-
-<label>
-نهاية المسائي
-</label>
-
-<input
-id="eveningEnd"
-placeholder="11:00 PM">
-
-</div>
-
-
-<div class="field">
-
-<label>
-بداية الليلي
-</label>
-
-<input
-id="nightStart"
-placeholder="11:00 PM">
-
+<label>بداية المسائي</label>
+<input id="eveningStart" placeholder="2:00 PM">
 </div>
 
 <div class="field">
-
-<label>
-نهاية الليلي
-</label>
-
-<input
-id="nightEnd"
-placeholder="8:00 AM">
-
+<label>نهاية المسائي</label>
+<input id="eveningEnd" placeholder="11:00 PM">
 </div>
 
+<div class="field">
+<label>بداية الليلي</label>
+<input id="nightStart" placeholder="11:00 PM">
+</div>
 
-<button
-class="btn btn-primary"
-onclick="saveShiftSettings()">
+<div class="field">
+<label>نهاية الليلي</label>
+<input id="nightEnd" placeholder="8:00 AM">
+</div>
 
+<button class="btn btn-primary" onclick="saveShiftSettings()">
 حفظ أوقات الشفتات
-
 </button>
 
 </div>
-
 
 <div class="card">
 
 <div class="row">
 
-<h3 style="margin:0">
-📋 القوائم ونقاط التفتيش
-</h3>
+<h3 style="margin:0">📋 القوائم ونقاط التفتيش</h3>
 
-<button
-class="btn btn-green"
-onclick="addArea()">
-
+<button class="btn btn-green" onclick="addArea()">
 + منطقة
-
 </button>
 
 </div>
@@ -1123,12 +836,9 @@ onclick="addArea()">
 
 </div>
 
-
 <div class="card">
 
-<h3>
-🗃️ إدارة الشفتات والتقارير
-</h3>
+<h3>🗃️ إدارة الشفتات والتقارير</h3>
 
 <div id="superShiftManager"></div>
 
@@ -1136,75 +846,36 @@ onclick="addArea()">
 
 </div>
 
-
 <!-- PDF -->
 
 <div id="reportPDF">
 
 <div class="pdf-title">
-
-Daily Patrol Report |
-التقرير اليومي للجولات التفقدية
-
+Daily Patrol Report | التقرير اليومي للجولات التفقدية
 </div>
 
 <table class="pdf-meta-table">
 
 <tr>
-
 <td id="pdfDateCell"></td>
-
 <td id="pdfDayCell"></td>
-
 <td id="pdfShiftCell"></td>
-
 <td id="pdfLocationCell"></td>
-
 </tr>
 
 </table>
-
 
 <table class="pdf-main-table">
 
 <thead>
 
 <tr>
-
-<th>
-Area
-<br>
-المنطقة
-</th>
-
-<th>
-Place to check
-<br>
-مكان التفتيش
-</th>
-
-<th>
-Time
-<br>
-الوقت
-</th>
-
-<th>
-Yes/No
-</th>
-
-<th>
-Completed By
-<br>
-أنجزها
-</th>
-
-<th>
-Remarks
-<br>
-الملاحظات
-</th>
-
+<th>Area<br>المنطقة</th>
+<th>Place to check<br>مكان التفتيش</th>
+<th>Time<br>الوقت</th>
+<th>Yes/No</th>
+<th>Completed By<br>أنجزها</th>
+<th>Remarks<br>الملاحظات</th>
 </tr>
 
 </thead>
@@ -1215,243 +886,136 @@ Remarks
 
 </div>
 
-
 <script>
-
 
 const DEFAULT_CHECKLIST={
 
 "B2":[
-
 "المواقف | Parking",
-
 "مدخل مصعد الخدمات | Service Elevator Entrance",
-
 "الغرف جهة العيادة | Rooms Near Clinic",
-
 "حمامات الرجال | Men's Restrooms",
-
 "حمامات النساء | Women's Restrooms",
-
 "صالة طعام الموظفين | Staff Dining Area",
-
 "الأبواب | Doors",
-
 "المغسلة | Laundry",
-
 "مصنع المياه | Water Plant",
-
 "مخرج B1 الخارجي | B1 Outside Exit",
-
 "المنطقة الخارجية | Outside Area",
-
 "منطقة التحميل والتنزيل | Loading & Unloading Area",
-
 "مكتب الأمن | Security Office",
-
 "ممر المكاتب + CCTV | Office Corridors + CCTV",
-
 "المطبخ الرئيسي | Main Kitchen",
-
 "مكتب المشتريات | Purchasing Office",
-
 "الثلاجات | Cold Rooms",
-
 "جميع الأقسام | All Sections",
-
 "منطقة التدخين | Smoking Area",
-
 "مصاعد الفلل | Villa Elevators",
-
 "الوحدات السكنية - المارينا | Marina Residential Units",
-
 "المارينا - المناطق العامة | Marina Public Area",
-
 "المضخات | Pumps",
-
 "منطقة المولدات ومكاتب المهندسين | Generator Area & Engineering Offices",
-
 "مخارج الطوارئ | Emergency Exits",
-
 "طفايات الحريق | Fire Extinguishers",
-
 "خراطيم الحريق | Fire Hoses",
-
 "Emergency Exit Lights & Signs | لوحات وإنارات مخارج الطوارئ"
-
 ],
-
 
 "B1":[
-
 "مطعم نالو | Nalu Restaurant",
-
 "السبا | Spa",
-
 "كيتز كلوب | Kids Club",
-
 "مواقف سيارة القولف | Golf Cart Parking",
-
 "مطعم اليوس | Ilios Restaurant",
-
 "طفايات الحريق | Fire Extinguishers",
-
 "خراطيم الحريق | Fire Hoses",
-
 "الفتنس | Fitness",
-
 "Emergency Exit Lights & Signs | لوحات وإنارات مخارج الطوارئ",
-
 "مخارج الطوارئ | Emergency Exits"
-
 ],
-
 
 "GF":[
-
 "المدخل | Entrance",
-
 "الروتندا | Rotunda",
-
 "المكاتب1 | Offices1",
-
 "المكاتب2 | Offices2",
-
 "قاعة الولائم وغرفة الاجتماعات | Banquet Hall & Meeting Room",
-
 "المحلات | Retail Shops",
-
 "البار | Bar",
-
 "طفايات الحريق | Fire Extinguishers",
-
 "خراطيم الحريق | Fire Hoses",
-
 "اللوبي والاستقبال | Lobby & Reception",
-
 "الغرف السكنية | Residential Rooms",
-
 "Emergency Exit Lights & Signs | لوحات وإنارات مخارج الطوارئ",
-
 "مخارج الطوارئ | Emergency Exits"
-
 ],
-
 
 "F1":[
-
 "ممر الغرف السكنية | Guest Room Corridor",
-
 "المصاعد | Elevators",
-
 "مخارج الطوارئ | Emergency Exits",
-
 "مخازن الهاوسكيبنق | Housekeeping Stores",
-
 "طفايات الحريق | Fire Extinguishers",
-
 "خراطيم الحريق | Fire Hoses",
-
 "Emergency Exit Lights & Signs | لوحات وإنارات مخارج الطوارئ",
-
 "غرف الكهرباء | Electrical Rooms"
-
 ],
-
 
 "F2":[
-
 "ممر الغرف السكنية | Guest Room Corridor",
-
 "المصاعد | Elevators",
-
 "مخارج الطوارئ | Emergency Exits",
-
 "مخازن الهاوسكيبنق | Housekeeping Stores",
-
 "طفايات الحريق | Fire Extinguishers",
-
 "خراطيم الحريق | Fire Hoses",
-
 "Emergency Exit Lights & Signs | لوحات وإنارات مخارج الطوارئ",
-
 "غرف الكهرباء | Electrical Rooms"
-
 ],
 
-
 "Resort Grounds":[
-
 "الشاطئ | Beach",
-
 "الفلل | Villas",
-
 "المسابح | Pools",
-
 "الجزيرة | Island"
-
 ]
 
 };
 
-
 const firebaseConfig={
 
 apiKey:"AIzaSyDSMwRo1L_7TOCWgCCzPX7B5N-HbRYDvrs",
-
 authDomain:"adwari-kd.firebaseapp.com",
-
 projectId:"adwari-kd",
-
 storageBucket:"adwari-kd.firebasestorage.app",
-
 messagingSenderId:"716792601600",
-
 appId:"1:716792601600:web:b8728cf632f9feae734ce5"
 
 };
 
-
 firebase.initializeApp(firebaseConfig);
 
-const db=
-firebase.firestore();
-
+const db=firebase.firestore();
+const storage=firebase.storage();
 
 let currentUser=null;
-
 let selectedRole="employee";
-
 let shifts=[];
-
 let CHECKLIST={};
-
-let openShiftIds=
-new Set();
-
+let openShiftIds=new Set();
 
 let appConfig={
 
 appName:"أدواري",
-
 logo:"",
-
 background:"",
-
 theme:"dark",
 
 features:{
-
 notes:true,
-
 camera:true,
-
 location:true,
-
 reminder:true,
-
 requirePhoto:false
-
 },
 
 shiftTimes:{
@@ -1475,184 +1039,102 @@ end:"8:00 AM"
 
 };
 
-
 const SHIFT_NAMES={
-
 morning:"🌅 الشفت الصباحي",
-
 evening:"🌆 الشفت المسائي",
-
 night:"🌙 الشفت الليلي"
-
 };
 
-
-/* ----------------
-CONFIG
----------------- */
+/* CONFIG */
 
 async function ensureConfig(){
 
-const ref=
-db
-.collection("config")
-.doc("main");
-
-
-const snap=
-await ref.get();
-
+const ref=db.collection("config").doc("main");
+const snap=await ref.get();
 
 if(!snap.exists){
 
 await ref.set({
-
 ...appConfig,
-
-checklist:
-DEFAULT_CHECKLIST
-
+checklist:DEFAULT_CHECKLIST
 });
 
 }
 
 }
 
-
-db
-.collection("config")
-.doc("main")
-.onSnapshot(
+db.collection("config").doc("main").onSnapshot(
 
 snap=>{
 
-if(!snap.exists)
-return;
+if(!snap.exists)return;
 
-
-const data=
-snap.data();
-
+const data=snap.data();
 
 appConfig={
 
 ...appConfig,
-
 ...data,
 
 features:{
-
 ...appConfig.features,
-
 ...(data.features||{})
-
 },
 
 shiftTimes:{
-
 ...appConfig.shiftTimes,
-
 ...(data.shiftTimes||{})
-
 }
 
 };
 
-
-CHECKLIST=
-data.checklist ||
-DEFAULT_CHECKLIST;
-
+CHECKLIST=data.checklist||DEFAULT_CHECKLIST;
 
 applyConfig();
 
-
-if(
-currentUser?.role==="appAdmin"
-){
-
+if(currentUser?.role==="appAdmin"){
 loadSuperAdmin();
-
 }
 
-if(
-currentUser?.role==="employee"
-){
-
+if(currentUser?.role==="employee"){
 renderEmployee();
-
 }
 
 },
 
-error=>
-console.error(error)
+error=>console.error(error)
 
 );
 
+/* SHIFTS */
 
-/* ----------------
-SHIFTS
----------------- */
-
-db
-.collection("sharedShifts")
-.onSnapshot(
+db.collection("sharedShifts").onSnapshot(
 
 snapshot=>{
 
-shifts=
-snapshot.docs.map(
-
+shifts=snapshot.docs.map(
 doc=>({
-
 id:doc.id,
-
 ...doc.data()
-
 })
-
 );
 
-
-const status=
-document.getElementById(
-"onlineStatus"
-);
-
+const status=document.getElementById("onlineStatus");
 
 if(status){
-
-status.textContent=
-"🟢 متصل أونلاين";
-
+status.textContent="🟢 متصل أونلاين";
 }
 
-
-if(
-currentUser?.role==="employee"
-){
-
+if(currentUser?.role==="employee"){
 renderEmployee();
-
 }
 
-
-if(
-currentUser?.role==="staffAdmin"
-){
-
+if(currentUser?.role==="staffAdmin"){
 renderStaffAdmin();
-
 }
 
-
-if(
-currentUser?.role==="appAdmin"
-){
-
+if(currentUser?.role==="appAdmin"){
 renderSuperShiftManager();
-
 }
 
 },
@@ -1661,94 +1143,52 @@ error=>{
 
 console.error(error);
 
-
-const status=
-document.getElementById(
-"onlineStatus"
-);
-
+const status=document.getElementById("onlineStatus");
 
 if(status){
-
-status.textContent=
-"🔴 غير متصل";
-
+status.textContent="🔴 غير متصل";
 }
 
 }
 
 );
 
-
-/* ----------------
-LOGIN
----------------- */
+/* LOGIN */
 
 function setRole(role){
 
 selectedRole=role;
 
-
 document
-.querySelectorAll(
-".role-tabs button"
-)
-.forEach(
-
-x=>
-x.classList.remove(
-"active"
-)
-
-);
-
+.querySelectorAll(".role-tabs button")
+.forEach(x=>x.classList.remove("active"));
 
 if(role==="employee")
-employeeTab
-.classList
-.add("active");
-
+employeeTab.classList.add("active");
 
 if(role==="staffAdmin")
-staffTab
-.classList
-.add("active");
-
+staffTab.classList.add("active");
 
 if(role==="appAdmin")
-appTab
-.classList
-.add("active");
+appTab.classList.add("active");
 
-
-employeeLogin
-.classList
-.toggle(
+employeeLogin.classList.toggle(
 "hidden",
 role!=="employee"
 );
 
-
-adminLogin
-.classList
-.toggle(
+adminLogin.classList.toggle(
 "hidden",
 role==="employee"
 );
-
 
 loginMessage.innerHTML="";
 
 }
 
-
 function loginEmployee(){
 
-const name=
-employeeNameInput
-.value
-.trim();
-
+const name=employeeNameInput.value.trim();
 
 if(!name){
 
@@ -1759,76 +1199,38 @@ return;
 
 }
 
-
 currentUser={
-
 role:"employee",
-
 name
-
 };
 
+loginScreen.classList.add("hidden");
+employeeScreen.classList.remove("hidden");
 
-loginScreen
-.classList
-.add("hidden");
-
-
-employeeScreen
-.classList
-.remove("hidden");
-
-
-employeeWelcome.textContent=
-"👤 "+name;
-
+employeeWelcome.textContent="👤 "+name;
 
 renderEmployee();
 
 }
 
-
 function loginAdmin(){
 
-const user=
-adminUser
-.value
-.trim();
-
-
-const pass=
-adminPass
-.value;
-
+const user=adminUser.value.trim();
+const pass=adminPass.value;
 
 if(
-
 selectedRole==="staffAdmin" &&
-
 user.toLowerCase()==="ali" &&
-
 pass==="ali12kd"
-
 ){
 
 currentUser={
-
 role:"staffAdmin",
-
 name:"Ali"
-
 };
 
-
-loginScreen
-.classList
-.add("hidden");
-
-
-staffAdminScreen
-.classList
-.remove("hidden");
-
+loginScreen.classList.add("hidden");
+staffAdminScreen.classList.remove("hidden");
 
 renderStaffAdmin();
 
@@ -1836,35 +1238,19 @@ return;
 
 }
 
-
 if(
-
 selectedRole==="appAdmin" &&
-
 user.toLowerCase()==="khalid al-spoty" &&
-
 pass==="818kd"
-
 ){
 
 currentUser={
-
 role:"appAdmin",
-
 name:"Khalid Al-Spoty"
-
 };
 
-
-loginScreen
-.classList
-.add("hidden");
-
-
-appAdminScreen
-.classList
-.remove("hidden");
-
+loginScreen.classList.add("hidden");
+appAdminScreen.classList.remove("hidden");
 
 loadSuperAdmin();
 
@@ -1872,199 +1258,110 @@ return;
 
 }
 
-
 loginMessage.innerHTML=
 '<div class="alert">بيانات الدخول غير صحيحة.</div>';
 
 }
 
-
 function logout(){
 
 currentUser=null;
-
 openShiftIds.clear();
 
-
-employeeScreen
-.classList
-.add("hidden");
-
-
-staffAdminScreen
-.classList
-.add("hidden");
-
-
-appAdminScreen
-.classList
-.add("hidden");
-
-
-loginScreen
-.classList
-.remove("hidden");
-
+employeeScreen.classList.add("hidden");
+staffAdminScreen.classList.add("hidden");
+appAdminScreen.classList.add("hidden");
+loginScreen.classList.remove("hidden");
 
 adminPass.value="";
 
 }
 
-
-/* ----------------
-DATE
----------------- */
+/* DATE */
 
 function getToday(){
 
-const d=
-new Date();
+const d=new Date();
 
+const y=d.getFullYear();
 
-const y=
-d.getFullYear();
-
-
-const m=
-String(
+const m=String(
 d.getMonth()+1
-)
-.padStart(
-2,
-"0"
-);
+).padStart(2,"0");
 
-
-const day=
-String(
+const day=String(
 d.getDate()
-)
-.padStart(
-2,
-"0"
-);
-
+).padStart(2,"0");
 
 return `${y}-${m}-${day}`;
 
 }
 
+newShiftDate.value=getToday();
 
-newShiftDate.value=
-getToday();
-
-
-/* ----------------
-TASKS
----------------- */
+/* TASKS */
 
 function makeTasks(){
 
 const tasks=[];
 
-
-Object
-.entries(CHECKLIST)
-.forEach(
-
+Object.entries(CHECKLIST).forEach(
 ([area,places])=>{
 
-
 places.forEach(
-
 (title,index)=>{
-
 
 tasks.push({
 
-id:
-area+"_"+index,
-
+id:area+"_"+index,
 area,
-
 title,
-
 done:false,
-
 completedAt:null,
-
 completedBy:"",
-
 note:"",
-
 photo:""
 
 });
 
-}
+});
 
-);
-
-}
-
-);
-
+});
 
 return tasks;
 
 }
 
-
-/* ----------------
-CREATE SHIFT
----------------- */
+/* CREATE SHIFT */
 
 async function createSharedShift(){
 
-const type=
-newShiftType.value;
+const type=newShiftType.value;
+const date=newShiftDate.value||getToday();
+const id=`${date}_${type}`;
 
+if(shifts.some(s=>s.id===id)){
 
-const date=
-newShiftDate.value ||
-getToday();
-
-
-const id=
-`${date}_${type}`;
-
-
-if(
-shifts.some(
-s=>s.id===id
-)
-){
-
-alert(
-"هذا الشفت موجود مسبقاً."
-);
+alert("هذا الشفت موجود مسبقاً.");
 
 return;
 
 }
 
-
 const shift={
 
 id,
-
 date,
-
 type,
 
 location:
-newShiftLocation
-.value
-.trim(),
+newShiftLocation.value.trim(),
 
 notes:
-newShiftNotes
-.value
-.trim(),
+newShiftNotes.value.trim(),
 
 createdAt:
-new Date()
-.toISOString(),
+new Date().toISOString(),
 
 finishedAt:null,
 
@@ -2073,7 +1370,6 @@ makeTasks()
 
 };
 
-
 try{
 
 await db
@@ -2081,191 +1377,127 @@ await db
 .doc(id)
 .set(shift);
 
-
 newShiftLocation.value="";
-
 newShiftNotes.value="";
 
-
-alert(
-"✅ تم إنشاء الشفت"
-);
+alert("✅ تم إنشاء الشفت");
 
 }catch(e){
 
 console.error(e);
 
-alert(
-"❌ تعذر إنشاء الشفت"
-);
+alert("❌ تعذر إنشاء الشفت");
 
 }
 
 }
 
-
-/* ----------------
-EMPLOYEE
----------------- */
+/* EMPLOYEE */
 
 function getCompletedCount(shift){
 
-return (
-shift.tasks||
-[]
-)
-.filter(
-t=>t.done
-)
+return (shift.tasks||[])
+.filter(t=>t.done)
 .length;
 
 }
 
-
 function getRemainingTasks(shift){
 
-return (
-shift.tasks||
-[]
-)
-.filter(
-t=>!t.done
-);
+return (shift.tasks||[])
+.filter(t=>!t.done);
 
 }
 
-
 function getShiftStatus(shift){
 
-if(
-shift.finishedAt
-)
+if(shift.finishedAt)
 return "finished";
 
-
-if(
-getCompletedCount(shift)>0
-)
+if(getCompletedCount(shift)>0)
 return "active";
-
 
 return "upcoming";
 
 }
-
 
 function getStatusText(status){
 
 if(status==="active")
 return "🔵 جاري";
 
-
 if(status==="finished")
 return "⚪ انتهى";
-
 
 return "🟢 قادم";
 
 }
 
-
 function renderEmployee(){
 
-const list=
-shifts
+const list=shifts
 .slice()
 .sort(
 (a,b)=>
-b.date
-.localeCompare(
-a.date
-)
+b.date.localeCompare(a.date)
 );
-
 
 if(!list.length){
 
 employeeShifts.innerHTML=
-
 '<div class="card">لا توجد شفتات حالياً.</div>';
 
 return;
 
 }
 
-
 employeeShifts.innerHTML=
-
 list
-.map(
-renderEmployeeShift
-)
+.map(renderEmployeeShift)
 .join("");
 
-
-openShiftIds
-.forEach(
+openShiftIds.forEach(
 
 id=>{
 
 const el=
-document
-.getElementById(
+document.getElementById(
 "checklist_"+id
 );
 
-
 if(el)
-el.classList
-.remove("hidden");
+el.classList.remove("hidden");
 
 }
 
 );
 
 }
-
 
 function renderEmployeeShift(shift){
 
-const total=
-shift.tasks.length;
-
+const total=shift.tasks.length;
 
 const completed=
-getCompletedCount(
-shift
-);
-
+getCompletedCount(shift);
 
 const remaining=
 total-completed;
-
 
 const percent=
 total
 ?
 Math.round(
-completed/
-total*
-100
+completed/total*100
 )
 :
 0;
 
-
 const type=
-SHIFT_NAMES[
-shift.type
-];
-
+SHIFT_NAMES[shift.type];
 
 const times=
-appConfig
-.shiftTimes[
-shift.type
-];
-
+appConfig.shiftTimes[shift.type];
 
 return `
 
@@ -2287,97 +1519,54 @@ ${shift.date}
 
 </div>
 
-
-<span
-class="status status-${getShiftStatus(shift)}">
-
-${getStatusText(
-getShiftStatus(shift)
-)}
-
+<span class="status status-${getShiftStatus(shift)}">
+${getStatusText(getShiftStatus(shift))}
 </span>
 
 </div>
 
-
 <div class="shift-meta">
 
 <div>
-
-🕐
-${times.start}
-→
-${times.end}
-
+🕐 ${times.start} → ${times.end}
 </div>
-
 
 ${
-appConfig
-.features
-.location
+appConfig.features.location
 ?
 `
-
 <div>
-
-📍
-${escapeHTML(
-shift.location ||
-"بدون موقع"
-)}
-
+📍 ${escapeHTML(shift.location||"بدون موقع")}
 </div>
-
 `
 :
 ""
 }
 
+<div>
+✅ ${completed}
+</div>
 
 <div>
-
-✅
-${completed}
-
-</div>
-
-
-<div>
-
-⏳
-${remaining}
-
+⏳ ${remaining}
 </div>
 
 </div>
 
 </div>
-
 
 <div class="progress-wrap">
 
 <div class="row">
 
-<b>
-الإنجاز المشترك
-</b>
-
-<b>
-${completed}/${total}
-</b>
+<b>الإنجاز المشترك</b>
+<b>${completed}/${total}</b>
 
 </div>
-
 
 <div class="progress">
-
-<div
-style="width:${percent}%">
+<div style="width:${percent}%"></div>
 </div>
-
-</div>
-
 
 ${
 remaining>0
@@ -2389,8 +1578,7 @@ class="btn btn-dark"
 style="width:100%;margin-top:10px"
 onclick="toggleChecklist('${shift.id}')">
 
-📋
-فتح المهام المتبقية
+📋 فتح المهام المتبقية
 
 </button>
 
@@ -2399,17 +1587,13 @@ onclick="toggleChecklist('${shift.id}')">
 `
 
 <div class="success">
-
-✅
-تم إنجاز كل مهام الشفت
-
+✅ تم إنجاز كل مهام الشفت
 </div>
 
 `
 }
 
 </div>
-
 
 <div
 id="checklist_${shift.id}"
@@ -2426,51 +1610,35 @@ ${renderChecklist(shift)}
 
 }
 
-
 function toggleChecklist(id){
 
-if(
-openShiftIds.has(id)
-){
-
+if(openShiftIds.has(id)){
 openShiftIds.delete(id);
-
 }else{
-
 openShiftIds.add(id);
-
 }
-
 
 renderEmployee();
 
 }
 
-
 function renderChecklist(shift){
 
 let html="";
 
-
-Object
-.keys(CHECKLIST)
-.forEach(
+Object.keys(CHECKLIST).forEach(
 
 area=>{
 
-
 const tasks=
-shift.tasks
-.filter(
+shift.tasks.filter(
 t=>
 t.area===area &&
 !t.done
 );
 
-
 if(!tasks.length)
 return;
-
 
 html+=`
 
@@ -2478,21 +1646,13 @@ html+=`
 
 <div class="area-title">
 
-<span>
-${area}
-</span>
-
-<span>
-باقي
-${tasks.length}
-</span>
+<span>${area}</span>
+<span>باقي ${tasks.length}</span>
 
 </div>
 
-
 ${
-tasks
-.map(
+tasks.map(
 
 task=>`
 
@@ -2508,25 +1668,16 @@ onclick="completeTask('${shift.id}','${task.id}')">
 
 </button>
 
-
 <div class="task-title">
-
-${escapeHTML(
-task.title
-)}
-
+${escapeHTML(task.title)}
 </div>
 
 </div>
-
 
 <div class="task-actions">
 
-
 ${
-appConfig
-.features
-.notes
+appConfig.features.notes
 ?
 `
 
@@ -2534,8 +1685,7 @@ appConfig
 class="mini"
 onclick="addTaskNote('${shift.id}','${task.id}')">
 
-📝
-ملاحظة
+📝 ملاحظة
 
 </button>
 
@@ -2544,11 +1694,8 @@ onclick="addTaskNote('${shift.id}','${task.id}')">
 ""
 }
 
-
 ${
-appConfig
-.features
-.camera
+appConfig.features.camera
 ?
 `
 
@@ -2556,8 +1703,7 @@ appConfig
 class="mini"
 onclick="cameraMessage()">
 
-📷
-إثبات زيارة
+📷 إثبات زيارة
 
 </button>
 
@@ -2566,24 +1712,15 @@ onclick="cameraMessage()">
 ""
 }
 
-
 </div>
-
 
 ${
 task.note
 ?
 `
 
-<div
-class="small"
-style="margin-top:7px">
-
-📝
-${escapeHTML(
-task.note
-)}
-
+<div class="small" style="margin-top:7px">
+📝 ${escapeHTML(task.note)}
 </div>
 
 `
@@ -2595,37 +1732,27 @@ task.note
 
 `
 
-)
-.join("")
+).join("")
 }
-
 
 </div>
 
 `;
 
-}
+});
 
-);
-
-
-return html ||
+return html||
 `
 
 <div class="success">
-
 لا توجد مهام متبقية.
-
 </div>
 
 `;
 
 }
 
-
-/* ----------------
-COMPLETE TASK
----------------- */
+/* COMPLETE TASK */
 
 async function completeTask(
 shiftId,
@@ -2633,98 +1760,57 @@ taskId
 ){
 
 const ref=
-db
-.collection(
-"sharedShifts"
-)
-.doc(
-shiftId
-);
-
+db.collection("sharedShifts").doc(shiftId);
 
 try{
 
-await db
-.runTransaction(
+await db.runTransaction(
 
 async tx=>{
 
-
-const snap=
-await tx.get(
-ref
-);
-
+const snap=await tx.get(ref);
 
 if(!snap.exists)
-throw new Error(
-"SHIFT"
-);
-
+throw new Error("SHIFT");
 
 const shift={
 id:snap.id,
 ...snap.data()
 };
 
-
 const task=
 shift.tasks.find(
 t=>t.id===taskId
 );
 
-
 if(!task)
-throw new Error(
-"TASK"
-);
-
+throw new Error("TASK");
 
 if(task.done){
 
 throw new Error(
-
 "ALREADY:"+
-(
-task.completedBy ||
-"موظف آخر"
-)
-
+(task.completedBy||"موظف آخر")
 );
 
 }
 
-
 task.done=true;
-
-
-task.completedBy=
-currentUser.name;
-
-
-task.completedAt=
-new Date()
-.toISOString();
-
+task.completedBy=currentUser.name;
+task.completedAt=new Date().toISOString();
 
 if(
-shift.tasks
-.every(
+shift.tasks.every(
 t=>t.done
 )
 ){
 
 shift.finishedAt=
-new Date()
-.toISOString();
+new Date().toISOString();
 
 }
 
-
-tx.set(
-ref,
-shift
-);
+tx.set(ref,shift);
 
 }
 
@@ -2734,33 +1820,25 @@ shift
 
 if(
 String(e.message)
-.startsWith(
-"ALREADY:"
-)
+.startsWith("ALREADY:")
 ){
 
 alert(
-
 "تم إنجاز هذه المهمة مسبقاً بواسطة "+
-e.message
-.split(":")[1]
-
+e.message.split(":")[1]
 );
 
 }else{
 
 console.error(e);
 
-alert(
-"تعذر حفظ التشطيب"
-);
+alert("تعذر حفظ التشطيب");
 
 }
 
 }
 
 }
-
 
 async function addTaskNote(
 shiftId,
@@ -2772,115 +1850,73 @@ shifts.find(
 s=>s.id===shiftId
 );
 
-
 if(!shift)
 return;
-
 
 const task=
 shift.tasks.find(
 t=>t.id===taskId
 );
 
-
 const note=
 prompt(
 "اكتب الملاحظة:",
-task.note||
-""
+task.note||""
 );
-
 
 if(note===null)
 return;
 
-
-task.note=
-note;
-
+task.note=note;
 
 await db
-.collection(
-"sharedShifts"
-)
-.doc(
-shiftId
-)
-.set(
-shift
-);
+.collection("sharedShifts")
+.doc(shiftId)
+.set(shift);
 
 }
-
 
 function cameraMessage(){
 
 alert(
-
-"📷 سيتم ربط الكاميرا المباشرة ورفع إثبات الزيارة في الخطوة التالية."
-
+"📷 سيتم ربط الكاميرا المباشرة ورفع إثبات الزيارة لاحقاً."
 );
 
 }
 
-
-/* ----------------
-ALI ADMIN
----------------- */
+/* STAFF ADMIN */
 
 function renderStaffAdmin(){
 
 totalShiftStat.textContent=
 shifts.length;
 
-
 completedShiftStat.textContent=
-
-shifts
-.filter(
+shifts.filter(
 s=>s.finishedAt
-)
-.length;
-
+).length;
 
 activeShiftStat.textContent=
-
-shifts
-.filter(
-
+shifts.filter(
 s=>
 !s.finishedAt &&
 getCompletedCount(s)>0
-
-)
-.length;
-
+).length;
 
 missingShiftStat.textContent=
-
 shifts.reduce(
-
 (sum,s)=>
-
 sum+
-getRemainingTasks(s)
-.length,
-
+getRemainingTasks(s).length,
 0
-
 );
 
-
 adminShiftList.innerHTML=
-
 shifts
 .slice()
 .sort(
 (a,b)=>
-b.date
-.localeCompare(
-a.date
-)
+b.date.localeCompare(a.date)
 )
 .map(
 
@@ -2891,65 +1927,41 @@ shift=>`
 <div class="row">
 
 <b>
-
-${SHIFT_NAMES[
-shift.type
-]}
-
-—
-
-${shift.date}
-
+${SHIFT_NAMES[shift.type]} — ${shift.date}
 </b>
 
-
-<span
-class="status status-${getShiftStatus(shift)}">
-
-${getStatusText(
-getShiftStatus(shift)
-)}
-
+<span class="status status-${getShiftStatus(shift)}">
+${getStatusText(getShiftStatus(shift))}
 </span>
 
 </div>
 
-
 <p style="margin-top:10px">
 
-✅
-${getCompletedCount(shift)}
-/
-${shift.tasks.length}
+✅ ${getCompletedCount(shift)} / ${shift.tasks.length}
 
 &nbsp;
 
-⚠️
-${getRemainingTasks(shift).length}
+⚠️ ${getRemainingTasks(shift).length}
 
 </p>
-
 
 <button
 class="btn btn-primary"
 onclick="generatePDF('${shift.id}')">
 
-📄
-التقرير PDF
+📄 التقرير PDF
 
 </button>
-
 
 <button
 class="btn btn-dark"
 style="width:100%;margin-top:8px"
 onclick="showCompleted('${shift.id}')">
 
-👥
-من أنجز المهام
+👥 من أنجز المهام
 
 </button>
-
 
 <div
 id="done_${shift.id}"
@@ -2961,11 +1973,9 @@ style="margin-top:10px">
 
 `
 
-)
-.join("");
+).join("");
 
 }
-
 
 function showCompleted(id){
 
@@ -2974,35 +1984,24 @@ shifts.find(
 s=>s.id===id
 );
 
-
 const el=
-document
-.getElementById(
+document.getElementById(
 "done_"+id
 );
 
-
 if(
-!el.classList.contains(
-"hidden"
-)
+!el.classList.contains("hidden")
 ){
 
-el.classList.add(
-"hidden"
-);
+el.classList.add("hidden");
 
 return;
 
 }
 
-
 el.innerHTML=
-
 shift.tasks
-.filter(
-t=>t.done
-)
+.filter(t=>t.done)
 .map(
 
 t=>`
@@ -3014,108 +2013,70 @@ padding:7px 0;
 border-bottom:1px solid var(--line)
 ">
 
-${escapeHTML(
-t.title
-)}
+${escapeHTML(t.title)}
 
 <br>
 
-👤
-${escapeHTML(
-t.completedBy
-)}
+👤 ${escapeHTML(t.completedBy)}
 
 —
 
-🕐
-${formatTime(
-t.completedAt
-)}
+🕐 ${formatTime(t.completedAt)}
 
 </div>
 
 `
 
-)
-.join("");
+).join("");
 
-
-el.classList.remove(
-"hidden"
-);
+el.classList.remove("hidden");
 
 }
 
-
-/* ----------------
-SUPER ADMIN
----------------- */
+/* SUPER ADMIN */
 
 function loadSuperAdmin(){
 
 settingAppName.value=
-appConfig.appName||
-"أدواري";
-
-
-settingLogo.value=
-appConfig.logo||
-"";
-
-
-settingBackground.value=
-appConfig.background||
-"";
-
+appConfig.appName||"أدواري";
 
 settingTheme.value=
-appConfig.theme||
-"dark";
-
+appConfig.theme||"dark";
 
 featureNotes.checked=
 !!appConfig.features.notes;
 
-
 featureCamera.checked=
 !!appConfig.features.camera;
-
 
 featureLocation.checked=
 !!appConfig.features.location;
 
-
 featureReminder.checked=
 !!appConfig.features.reminder;
-
 
 featureRequirePhoto.checked=
 !!appConfig.features.requirePhoto;
 
-
 morningStart.value=
 appConfig.shiftTimes.morning.start;
-
 
 morningEnd.value=
 appConfig.shiftTimes.morning.end;
 
-
 eveningStart.value=
 appConfig.shiftTimes.evening.start;
-
 
 eveningEnd.value=
 appConfig.shiftTimes.evening.end;
 
-
 nightStart.value=
 appConfig.shiftTimes.night.start;
-
 
 nightEnd.value=
 appConfig.shiftTimes.night.end;
 
+renderImagePreviews();
 
 renderChecklistEditor();
 
@@ -3123,8 +2084,146 @@ renderSuperShiftManager();
 
 }
 
+function renderImagePreviews(){
+
+const logoPreview=
+document.getElementById("logoPreview");
+
+const backgroundPreview=
+document.getElementById("backgroundPreview");
+
+if(appConfig.logo){
+
+logoPreview.classList.remove("hidden");
+
+logoPreview.innerHTML=
+`
+<div class="small" style="margin-bottom:7px">
+الشعار الحالي
+</div>
+<img src="${escapeHTML(appConfig.logo)}">
+`;
+
+}else{
+
+logoPreview.classList.add("hidden");
+logoPreview.innerHTML="";
+
+}
+
+if(appConfig.background){
+
+backgroundPreview.classList.remove("hidden");
+
+backgroundPreview.innerHTML=
+`
+<div class="small" style="margin-bottom:7px">
+الخلفية الحالية
+</div>
+<img src="${escapeHTML(appConfig.background)}">
+`;
+
+}else{
+
+backgroundPreview.classList.add("hidden");
+backgroundPreview.innerHTML="";
+
+}
+
+}
+
+async function uploadImage(file,type){
+
+if(!file)
+return "";
+
+const extension=
+file.name
+.split(".")
+.pop()
+.toLowerCase();
+
+const safeName=
+`${type}_${Date.now()}.${extension}`;
+
+const imageRef=
+storage.ref(
+`app-images/${safeName}`
+);
+
+await imageRef.put(file);
+
+return await imageRef.getDownloadURL();
+
+}
 
 async function saveAppSettings(){
+
+const btn=
+event?.target;
+
+try{
+
+if(btn){
+btn.disabled=true;
+btn.textContent="⏳ جاري الحفظ...";
+}
+
+let logoURL=
+appConfig.logo||"";
+
+let backgroundURL=
+appConfig.background||"";
+
+const logoFile=
+document
+.getElementById("settingLogoFile")
+.files[0];
+
+const backgroundFile=
+document
+.getElementById("settingBackgroundFile")
+.files[0];
+
+if(logoFile){
+
+if(
+!logoFile.type.startsWith("image/")
+){
+
+alert("❌ ملف الشعار لازم يكون صورة.");
+
+return;
+
+}
+
+logoURL=
+await uploadImage(
+logoFile,
+"logo"
+);
+
+}
+
+if(backgroundFile){
+
+if(
+!backgroundFile.type.startsWith("image/")
+){
+
+alert("❌ ملف الخلفية لازم يكون صورة.");
+
+return;
+
+}
+
+backgroundURL=
+await uploadImage(
+backgroundFile,
+"background"
+);
+
+}
 
 await updateConfig({
 
@@ -3132,24 +2231,44 @@ appName:
 settingAppName.value.trim()||
 "أدواري",
 
-logo:
-settingLogo.value.trim(),
+logo:logoURL,
 
-background:
-settingBackground.value.trim(),
+background:backgroundURL,
 
 theme:
 settingTheme.value
 
 });
 
+document
+.getElementById("settingLogoFile")
+.value="";
+
+document
+.getElementById("settingBackgroundFile")
+.value="";
+
+alert("✅ تم حفظ الاسم والشعار والخلفية");
+
+}catch(error){
+
+console.error(error);
 
 alert(
-"✅ تم حفظ شكل التطبيق"
+"❌ حصل خطأ أثناء رفع الصورة:\n"+
+error.message
 );
+
+}finally{
+
+if(btn){
+btn.disabled=false;
+btn.textContent="حفظ شكل التطبيق";
+}
 
 }
 
+}
 
 async function saveFeatures(){
 
@@ -3176,13 +2295,9 @@ featureRequirePhoto.checked
 
 });
 
-
-alert(
-"✅ تم حفظ الخصائص"
-);
+alert("✅ تم حفظ الخصائص");
 
 }
-
 
 async function saveShiftSettings(){
 
@@ -3191,46 +2306,27 @@ await updateConfig({
 shiftTimes:{
 
 morning:{
-
-start:
-morningStart.value.trim(),
-
-end:
-morningEnd.value.trim()
-
+start:morningStart.value.trim(),
+end:morningEnd.value.trim()
 },
 
 evening:{
-
-start:
-eveningStart.value.trim(),
-
-end:
-eveningEnd.value.trim()
-
+start:eveningStart.value.trim(),
+end:eveningEnd.value.trim()
 },
 
 night:{
-
-start:
-nightStart.value.trim(),
-
-end:
-nightEnd.value.trim()
-
+start:nightStart.value.trim(),
+end:nightEnd.value.trim()
 }
 
 }
 
 });
 
-
-alert(
-"✅ تم حفظ أوقات الشفتات"
-);
+alert("✅ تم حفظ أوقات الشفتات");
 
 }
-
 
 async function updateConfig(data){
 
@@ -3246,17 +2342,13 @@ merge:true
 
 }
 
-
-/* ----------------
-EDIT CHECKLIST
----------------- */
+/* EDIT CHECKLIST */
 
 function renderChecklistEditor(){
 
 superChecklistEditor.innerHTML=
 
-Object
-.entries(CHECKLIST)
+Object.entries(CHECKLIST)
 .map(
 
 ([area,tasks])=>`
@@ -3269,7 +2361,6 @@ Object
 ${escapeHTML(area)}
 </b>
 
-
 <div>
 
 <button
@@ -3279,7 +2370,6 @@ onclick="renameArea('${encodeURIComponent(area)}')">
 ✏️
 
 </button>
-
 
 <button
 class="mini"
@@ -3293,9 +2383,7 @@ onclick="deleteArea('${encodeURIComponent(area)}')">
 
 </div>
 
-
 <br>
-
 
 ${
 
@@ -3307,11 +2395,8 @@ tasks
 <div class="admin-task">
 
 <span>
-
 ${escapeHTML(task)}
-
 </span>
-
 
 <div>
 
@@ -3322,7 +2407,6 @@ onclick="editChecklistTask('${encodeURIComponent(area)}',${index})">
 ✏️
 
 </button>
-
 
 <button
 class="mini"
@@ -3343,9 +2427,7 @@ onclick="deleteChecklistTask('${encodeURIComponent(area)}',${index})">
 
 }
 
-
 <br>
-
 
 <button
 class="btn btn-green"
@@ -3364,59 +2446,40 @@ onclick="addChecklistTask('${encodeURIComponent(area)}')">
 
 }
 
-
 async function saveChecklist(){
 
 await updateConfig({
-
-checklist:
-CHECKLIST
-
+checklist:CHECKLIST
 });
 
 }
 
-
 async function addArea(){
 
 const name=
-prompt(
-"اسم المنطقة الجديدة:"
-);
-
+prompt("اسم المنطقة الجديدة:");
 
 if(!name)
 return;
 
+if(CHECKLIST[name]){
 
-if(
-CHECKLIST[name]
-){
-
-alert(
-"المنطقة موجودة"
-);
+alert("المنطقة موجودة");
 
 return;
 
 }
 
-
 CHECKLIST[name]=[];
-
 
 await saveChecklist();
 
 }
 
-
 async function renameArea(encoded){
 
 const oldName=
-decodeURIComponent(
-encoded
-);
-
+decodeURIComponent(encoded);
 
 const newName=
 prompt(
@@ -3424,35 +2487,25 @@ prompt(
 oldName
 );
 
-
 if(
 !newName ||
 newName===oldName
 )
 return;
 
-
 CHECKLIST[newName]=
 CHECKLIST[oldName];
 
-
-delete CHECKLIST[
-oldName
-];
-
+delete CHECKLIST[oldName];
 
 await saveChecklist();
 
 }
 
-
 async function deleteArea(encoded){
 
 const name=
-decodeURIComponent(
-encoded
-);
-
+decodeURIComponent(encoded);
 
 if(
 !confirm(
@@ -3461,46 +2514,28 @@ if(
 )
 return;
 
-
-delete CHECKLIST[
-name
-];
-
+delete CHECKLIST[name];
 
 await saveChecklist();
 
 }
-
 
 async function addChecklistTask(encoded){
 
 const area=
-decodeURIComponent(
-encoded
-);
-
+decodeURIComponent(encoded);
 
 const title=
-prompt(
-"اسم نقطة التفتيش:"
-);
-
+prompt("اسم نقطة التفتيش:");
 
 if(!title)
 return;
 
-
-CHECKLIST[
-area
-].push(
-title
-);
-
+CHECKLIST[area].push(title);
 
 await saveChecklist();
 
 }
-
 
 async function editChecklistTask(
 encoded,
@@ -3508,16 +2543,10 @@ index
 ){
 
 const area=
-decodeURIComponent(
-encoded
-);
-
+decodeURIComponent(encoded);
 
 const old=
-CHECKLIST[
-area
-][index];
-
+CHECKLIST[area][index];
 
 const title=
 prompt(
@@ -3525,20 +2554,14 @@ prompt(
 old
 );
 
-
 if(!title)
 return;
 
-
-CHECKLIST[
-area
-][index]=title;
-
+CHECKLIST[area][index]=title;
 
 await saveChecklist();
 
 }
-
 
 async function deleteChecklistTask(
 encoded,
@@ -3546,10 +2569,7 @@ index
 ){
 
 const area=
-decodeURIComponent(
-encoded
-);
-
+decodeURIComponent(encoded);
 
 if(
 !confirm(
@@ -3558,34 +2578,25 @@ if(
 )
 return;
 
-
-CHECKLIST[
-area
-].splice(
+CHECKLIST[area].splice(
 index,
 1
 );
-
 
 await saveChecklist();
 
 }
 
-
-/* ----------------
-SUPER SHIFT MANAGER
----------------- */
+/* SUPER SHIFT MANAGER */
 
 function renderSuperShiftManager(){
 
 if(
-!document
-.getElementById(
+!document.getElementById(
 "superShiftManager"
 )
 )
 return;
-
 
 if(!shifts.length){
 
@@ -3596,49 +2607,26 @@ return;
 
 }
 
-
 superShiftManager.innerHTML=
-
 shifts
 .slice()
 .sort(
 (a,b)=>
-b.date
-.localeCompare(
-a.date
-)
+b.date.localeCompare(a.date)
 )
 .map(
 
 shift=>`
 
-<div
-class="area-admin">
+<div class="area-admin">
 
 <b>
-
-${SHIFT_NAMES[
-shift.type
-]}
-
-—
-
-${shift.date}
-
+${SHIFT_NAMES[shift.type]} — ${shift.date}
 </b>
 
-
 <p class="small">
-
-✅
-${getCompletedCount(shift)}
-
-/
-
-${shift.tasks.length}
-
+✅ ${getCompletedCount(shift)} / ${shift.tasks.length}
 </p>
-
 
 <button
 class="btn btn-primary"
@@ -3647,7 +2635,6 @@ onclick="generatePDF('${shift.id}')">
 📄 PDF
 
 </button>
-
 
 <button
 class="btn btn-yellow"
@@ -3658,7 +2645,6 @@ onclick="resetShift('${shift.id}')">
 
 </button>
 
-
 <button
 class="btn btn-dark"
 style="margin-top:8px;width:100%"
@@ -3667,7 +2653,6 @@ onclick="reopenShift('${shift.id}')">
 🔓 إعادة فتح الشفت
 
 </button>
-
 
 <button
 class="btn btn-danger"
@@ -3682,11 +2667,9 @@ onclick="deleteShift('${shift.id}')">
 
 `
 
-)
-.join("");
+).join("");
 
 }
-
 
 async function resetShift(id){
 
@@ -3697,36 +2680,24 @@ if(
 )
 return;
 
-
 const shift=
 shifts.find(
 s=>s.id===id
 );
 
-
 shift.tasks=
 makeTasks();
 
-
 shift.finishedAt=null;
 
-
 await db
-.collection(
-"sharedShifts"
-)
+.collection("sharedShifts")
 .doc(id)
-.set(
-shift
-);
+.set(shift);
 
-
-alert(
-"تمت إعادة ضبط الشفت"
-);
+alert("تمت إعادة ضبط الشفت");
 
 }
-
 
 async function reopenShift(id){
 
@@ -3735,26 +2706,16 @@ shifts.find(
 s=>s.id===id
 );
 
-
 shift.finishedAt=null;
 
-
 await db
-.collection(
-"sharedShifts"
-)
+.collection("sharedShifts")
 .doc(id)
-.set(
-shift
-);
+.set(shift);
 
-
-alert(
-"تمت إعادة فتح الشفت"
-);
+alert("تمت إعادة فتح الشفت");
 
 }
-
 
 async function deleteShift(id){
 
@@ -3765,25 +2726,16 @@ if(
 )
 return;
 
-
 await db
-.collection(
-"sharedShifts"
-)
+.collection("sharedShifts")
 .doc(id)
 .delete();
 
-
-alert(
-"تم حذف الشفت والتقرير"
-);
+alert("تم حذف الشفت والتقرير");
 
 }
 
-
-/* ----------------
-STYLE CONFIG
----------------- */
+/* STYLE CONFIG */
 
 function applyConfig(){
 
@@ -3791,39 +2743,32 @@ document.title=
 appConfig.appName||
 "أدواري";
 
-
 loginAppTitle.textContent=
 appConfig.appName||
 "أدواري";
 
-
-if(
-appConfig.logo
-){
+if(appConfig.logo){
 
 mainLogo.innerHTML=
-
-`<img src="${escapeHTML(
-appConfig.logo
-)}">`;
+`<img
+src="${escapeHTML(appConfig.logo)}"
+alt="logo"
+onerror="this.parentElement.innerHTML='🛡️'"
+>`;
 
 }else{
 
-mainLogo.innerHTML=
-"🛡️";
+mainLogo.innerHTML="🛡️";
 
 }
 
-
-if(
-appConfig.background
-){
+if(appConfig.background){
 
 document.body.style.backgroundImage=
 
 `linear-gradient(
-rgba(11,18,32,.75),
-rgba(11,18,32,.75)
+rgba(11,18,32,.72),
+rgba(11,18,32,.72)
 ),
 url("${appConfig.background}")`;
 
@@ -3834,10 +2779,7 @@ document.body.style.backgroundImage=
 
 }
 
-
-if(
-appConfig.theme==="light"
-){
+if(appConfig.theme==="light"){
 
 document.documentElement.style
 .setProperty(
@@ -3845,13 +2787,11 @@ document.documentElement.style
 "#f3f6fb"
 );
 
-
 document.documentElement.style
 .setProperty(
 "--card",
 "#ffffff"
 );
-
 
 document.documentElement.style
 .setProperty(
@@ -3859,20 +2799,17 @@ document.documentElement.style
 "#edf2fa"
 );
 
-
 document.documentElement.style
 .setProperty(
 "--text",
 "#142033"
 );
 
-
 document.documentElement.style
 .setProperty(
 "--muted",
 "#607089"
 );
-
 
 document.documentElement.style
 .setProperty(
@@ -3888,13 +2825,11 @@ document.documentElement.style
 "#0b1220"
 );
 
-
 document.documentElement.style
 .setProperty(
 "--card",
 "#121b2d"
 );
-
 
 document.documentElement.style
 .setProperty(
@@ -3902,20 +2837,17 @@ document.documentElement.style
 "#182338"
 );
 
-
 document.documentElement.style
 .setProperty(
 "--text",
 "#f7f9fc"
 );
 
-
 document.documentElement.style
 .setProperty(
 "--muted",
 "#9aa9bf"
 );
-
 
 document.documentElement.style
 .setProperty(
@@ -3927,35 +2859,24 @@ document.documentElement.style
 
 }
 
-
-/* ----------------
-PDF
----------------- */
+/* PDF */
 
 function formatTime(value){
 
 if(!value)
 return "";
 
-
-return new Date(
-value
-)
+return new Date(value)
 .toLocaleTimeString(
 "en-US",
 {
-
 hour:"numeric",
-
 minute:"2-digit",
-
 hour12:true
-
 }
 );
 
 }
-
 
 async function generatePDF(id){
 
@@ -3964,10 +2885,8 @@ shifts.find(
 s=>s.id===id
 );
 
-
 if(!shift)
 return;
-
 
 const d=
 new Date(
@@ -3975,16 +2894,12 @@ shift.date+
 "T12:00:00"
 );
 
-
 pdfDateCell.textContent=
-
 d.toLocaleDateString(
 "en-GB"
 );
 
-
 pdfDayCell.textContent=
-
 d.toLocaleDateString(
 "en-US",
 {
@@ -3992,45 +2907,28 @@ weekday:"long"
 }
 );
 
-
 pdfShiftCell.textContent=
-
-SHIFT_NAMES[
-shift.type
-];
-
+SHIFT_NAMES[shift.type];
 
 pdfLocationCell.textContent=
-
-shift.location||
-"-";
-
+shift.location||"-";
 
 let rows="";
 
-
-Object
-.keys(CHECKLIST)
-.forEach(
+Object.keys(CHECKLIST).forEach(
 
 area=>{
 
-
 const areaTasks=
-
 shift.tasks.filter(
 t=>t.area===area
 );
-
 
 areaTasks.forEach(
 
 (task,index)=>{
 
-
-rows+=
-"<tr>";
-
+rows+="<tr>";
 
 if(index===0){
 
@@ -4040,9 +2938,7 @@ rows+=`
 rowspan="${areaTasks.length}"
 class="pdf-area-cell">
 
-${escapeHTML(
-area
-)}
+${escapeHTML(area)}
 
 </td>
 
@@ -4050,130 +2946,76 @@ area
 
 }
 
-
 rows+=`
 
 <td class="pdf-place-cell">
-
-${escapeHTML(
-task.title
-)}
-
+${escapeHTML(task.title)}
 </td>
-
 
 <td class="pdf-time-cell">
-
 ${
 task.completedAt
 ?
-formatTime(
-task.completedAt
-)
+formatTime(task.completedAt)
 :
 ""
 }
-
 </td>
-
 
 <td class="pdf-status-cell">
-
-${
-task.done
-?
-"Yes"
-:
-"NO"
-}
-
+${task.done?"Yes":"NO"}
 </td>
-
 
 <td class="pdf-by-cell">
-
 ${
 task.done
 ?
-escapeHTML(
-task.completedBy
-)
+escapeHTML(task.completedBy)
 :
 ""
 }
-
 </td>
 
-
 <td class="pdf-remarks-cell">
-
-${escapeHTML(
-task.note||
-""
-)}
-
+${escapeHTML(task.note||"")}
 </td>
 
 </tr>
 
 `;
 
-}
+});
 
-);
+});
 
-}
-
-);
-
-
-pdfRows.innerHTML=
-rows;
-
+pdfRows.innerHTML=rows;
 
 await new Promise(
 r=>
-setTimeout(
-r,
-150
-)
+setTimeout(r,150)
 );
-
 
 const canvas=
-
 await html2canvas(
-
 reportPDF,
-
 {
-
 scale:2,
-
 backgroundColor:"#ffffff",
-
 logging:false,
-
 windowWidth:1120
-
 }
-
 );
 
-
 const img=
-
 canvas.toDataURL(
 "image/jpeg",
 .98
 );
 
-
 const {
 jsPDF
 }=
 window.jspdf;
-
 
 const pdf=
 new jsPDF(
@@ -4182,81 +3024,53 @@ new jsPDF(
 "a4"
 );
 
-
 const pageWidth=210;
-
 const pageHeight=297;
-
 const margin=3;
-
 
 const usableWidth=
 pageWidth-
 margin*2;
 
-
 const usableHeight=
 pageHeight-
 margin*2;
 
-
 const ratio=
 Math.min(
-
-usableWidth/
-canvas.width,
-
-usableHeight/
-canvas.height
-
+usableWidth/canvas.width,
+usableHeight/canvas.height
 );
-
 
 const w=
 canvas.width*
 ratio;
 
-
 const h=
 canvas.height*
 ratio;
 
-
 pdf.addImage(
-
 img,
-
 "JPEG",
-
 (pageWidth-w)/2,
-
 margin,
-
 w,
-
 h
-
 );
 
-
 pdf.save(
-
 `Daily_Patrol_${shift.date}_${shift.type}.pdf`
-
 );
 
 }
 
-
-/* ----------------
-HELPER
----------------- */
+/* HELPERS */
 
 function escapeHTML(value){
 
 return String(
-value??
-""
+value??""
 )
 
 .replace(
@@ -4286,6 +3100,61 @@ value??
 
 }
 
+/* IMAGE PREVIEW BEFORE SAVE */
+
+document
+.getElementById("settingLogoFile")
+.addEventListener(
+"change",
+function(){
+
+const file=
+this.files[0];
+
+if(!file)return;
+
+const url=
+URL.createObjectURL(file);
+
+logoPreview.classList.remove("hidden");
+
+logoPreview.innerHTML=
+`
+<div class="small" style="margin-bottom:7px">
+معاينة الشعار الجديد
+</div>
+<img src="${url}">
+`;
+
+}
+);
+
+document
+.getElementById("settingBackgroundFile")
+.addEventListener(
+"change",
+function(){
+
+const file=
+this.files[0];
+
+if(!file)return;
+
+const url=
+URL.createObjectURL(file);
+
+backgroundPreview.classList.remove("hidden");
+
+backgroundPreview.innerHTML=
+`
+<div class="small" style="margin-bottom:7px">
+معاينة الخلفية الجديدة
+</div>
+<img src="${url}">
+`;
+
+}
+);
 
 /* START */
 
